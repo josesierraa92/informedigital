@@ -72,7 +72,7 @@ export default function Dashboard() {
           <Presentation className="text-white w-12 h-12" />
         </div>
         <div className="space-y-4 max-w-3xl">
-          <h1 className="text-sm uppercase tracking-[0.4em] text-[#00df9a] font-bold">Reporte Ejecutivo • Mes de Noviembre</h1>
+          <h1 className="text-sm uppercase tracking-[0.4em] text-[#00df9a] font-bold">Reporte Ejecutivo • Mes de Diciembre</h1>
           <h2 className="text-5xl md:text-7xl font-light tracking-tight text-white leading-tight">
             Informe y Proyección <br/><span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#00df9a] to-[#5cffd6]">Canal Digital</span>
           </h2>
@@ -88,6 +88,10 @@ export default function Dashboard() {
     () => {
       const universidades = leadsByUniversity;
       const totalMes = kpis.total;
+      // Acumulado de la convocatoria: leads de meses anteriores (export de noviembre
+      // del 26/11 = 192) + los del mes en curso.
+      const LEADS_PRIMAVERA_MESES_ANTERIORES = 192;
+      const totalConvocatoria = LEADS_PRIMAVERA_MESES_ANTERIORES + totalMes;
 
       return (
       <div className="h-full flex flex-col space-y-8">
@@ -102,7 +106,7 @@ export default function Dashboard() {
             <div className="flex flex-col items-end">
               <div className="relative mr-2">
                 <div className="absolute -inset-4 bg-purple-500/20 blur-xl rounded-full"></div>
-                <div className="relative text-6xl md:text-7xl font-bold text-white drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] tracking-tighter">{kpis.total}</div>
+                <div className="relative text-6xl md:text-7xl font-bold text-white drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] tracking-tighter">{totalConvocatoria}</div>
               </div>
               <div className="text-xs text-purple-400 uppercase tracking-[0.2em] font-bold mt-2 bg-purple-500/10 px-4 py-1.5 rounded-full border border-purple-500/20">Leads Total Primavera 2027</div>
             </div>
@@ -112,7 +116,7 @@ export default function Dashboard() {
                 <div className="absolute -inset-4 bg-blue-500/20 blur-xl rounded-full"></div>
                 <div className="relative text-6xl md:text-7xl font-bold text-white drop-shadow-[0_0_15px_rgba(59,130,246,0.5)] tracking-tighter">{totalMes}</div>
               </div>
-              <div className="text-xs text-blue-400 uppercase tracking-[0.2em] font-bold mt-2 bg-blue-500/10 px-4 py-1.5 rounded-full border border-blue-500/20">Total Leads (Noviembre)</div>
+              <div className="text-xs text-blue-400 uppercase tracking-[0.2em] font-bold mt-2 bg-blue-500/10 px-4 py-1.5 rounded-full border border-blue-500/20">Total Leads (Diciembre)</div>
             </div>
           </div>
         </div>
@@ -120,7 +124,10 @@ export default function Dashboard() {
         {/* Todas las universidades en una sola fila: si hay 5 no queda una sola abajo */}
         <div className={cn(
           "grid grid-cols-2 gap-6 flex-1 min-h-0 pb-4",
-          universidades.length >= 5 ? "md:grid-cols-5" : "md:grid-cols-4"
+          universidades.length >= 5 ? "md:grid-cols-5"
+            : universidades.length === 4 ? "md:grid-cols-4"
+            : universidades.length === 3 ? "md:grid-cols-3"
+            : "md:grid-cols-2"
         )}>
           {universidades.map((uni, index) => {
             const color = getUniversityColor(uni.name, index);
@@ -304,7 +311,17 @@ export default function Dashboard() {
             </h2>
             <p className="text-slate-400">Detalle de los {ganados.length} estudiantes confirmados en el periodo actual.</p>
           </div>
-          
+
+          {ganados.length === 0 && (
+            <div className="flex-1 min-h-0 bg-[#032018]/50 border border-dashed border-[#084f3c] rounded-xl flex flex-col items-center justify-center text-center gap-4 p-8">
+              <div className="w-16 h-16 rounded-full bg-[#00df9a]/10 border border-[#00df9a]/20 flex items-center justify-center">
+                <Clock className="text-[#00df9a] w-8 h-8" />
+              </div>
+              <p className="text-2xl font-light text-white">Aún no hay cierres registrados este mes</p>
+              <p className="text-slate-400 max-w-md">Los ganados aparecerán aquí a medida que se confirmen matrículas. Hay {cuponesMes.length} leads con cupón en seguimiento.</p>
+            </div>
+          )}
+
           <div className={cn(
             "grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-8 shrink-0",
             advisorCards.length >= 4 ? "xl:grid-cols-4" : advisorCards.length === 3 ? "xl:grid-cols-3" : "xl:grid-cols-2"
@@ -322,6 +339,7 @@ export default function Dashboard() {
             ))}
           </div>
           
+          {ganados.length > 0 && (
           <div className="bg-[#032018]/50 border border-[#053629] rounded-xl overflow-hidden flex flex-col flex-1 min-h-0">
             <div className="overflow-y-auto w-full h-full p-4">
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-[1fr]">
@@ -343,6 +361,7 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+          )}
         </div>
       );
     },
@@ -599,7 +618,8 @@ export default function Dashboard() {
         { name: 'Agosto', value: 3, conv: 'otono' },
         { name: 'Septiembre', value: 6, conv: 'otono' },
         { name: 'Octubre', value: 6, conv: 'otono' },
-        { name: 'Noviembre', value: ganadosMes.length, conv: 'primavera' },
+        { name: 'Noviembre', value: 4, conv: 'primavera' },
+        { name: 'Diciembre', value: ganadosMes.length, conv: 'primavera' },
       ];
 
       // Eje X numérico (0..n-1) para poder sombrear cada convocatoria por media columna
@@ -755,7 +775,7 @@ export default function Dashboard() {
             <img src="/logo-unieduca.png" alt="Unieduca" className="h-9 w-auto" />
           </div>
           <div className="h-8 border-l border-[#053629] ml-2"></div>
-          <span className="text-sm font-bold tracking-widest text-slate-300 uppercase">Canal Digital <span className="text-[#00df9a] ml-2 border-l border-[#084f3c] pl-3">Informe Mes de Noviembre</span></span>
+          <span className="text-sm font-bold tracking-widest text-slate-300 uppercase">Canal Digital <span className="text-[#00df9a] ml-2 border-l border-[#084f3c] pl-3">Informe Mes de Diciembre</span></span>
         </div>
         
         <div className="flex items-center gap-2">
