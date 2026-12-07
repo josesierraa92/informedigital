@@ -4,8 +4,9 @@ import {
   Users, TrendingUp, UserCheck, UserX, Clock, ChevronDown,
   ChevronLeft, ChevronRight, Presentation, MapPin, BookOpen,
   GraduationCap, Building, Calendar, PieChart as PieChartIcon,
-  Award, Star, Ticket, ArrowRight
+  Award, Star, Ticket, ArrowRight, Briefcase
 } from 'lucide-react';
+import GerenciaReport from './GerenciaReport';
 import { 
   BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend, LabelList, ReferenceArea, ReferenceLine
@@ -51,7 +52,19 @@ const getInterestColor = (level: string) => {
 
 export default function Dashboard() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  
+  // Informe de Gerencia Digital (Otoño 2026): se abre desde la portada o con #gerencia.
+  const [showGerencia, setShowGerencia] = useState(() => window.location.hash.startsWith('#gerencia'));
+  useEffect(() => {
+    const onHash = () => setShowGerencia(window.location.hash.startsWith('#gerencia'));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const openGerencia = () => { window.location.hash = 'gerencia'; };
+  const closeGerencia = () => {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    setShowGerencia(false);
+  };
+
   const leads = useMemo(() => parseData(), []);
   const ganadosMes = useMemo(() => getGanados(), []);
   const cuponesMes = useMemo(() => getCupones(), []);
@@ -81,6 +94,20 @@ export default function Dashboard() {
           <p className="text-slate-400 text-sm uppercase tracking-widest font-medium">Actualizado</p>
           <p className="text-white font-mono mt-2">{new Date().toLocaleDateString('es-ES', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
         </div>
+        <motion.button
+          onClick={openGerencia}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6, duration: 0.5 }}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.98 }}
+          className="group relative flex items-center gap-3 px-7 py-4 rounded-xl border border-[#00df9a]/40 bg-[#00df9a]/10 text-[#00df9a] font-bold uppercase tracking-widest text-sm shadow-lg shadow-[#00df9a]/10 hover:bg-[#00df9a] hover:text-[#02120e] transition-colors"
+        >
+          <span className="absolute inset-0 rounded-xl border border-[#00df9a]/50 animate-ping opacity-20 pointer-events-none" />
+          <Briefcase className="w-5 h-5" />
+          Informe de Gerencia Digital · Otoño 2026
+          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+        </motion.button>
       </div>
     ),
 
@@ -763,6 +790,8 @@ export default function Dashboard() {
       </div>
     ),
   ];
+
+  if (showGerencia) return <GerenciaReport onBack={closeGerencia} />;
 
   const CurrentSlideComponent = slides[currentSlide];
 
