@@ -80,7 +80,7 @@ export default function Dashboard() {
   const slides = [
     // Slide 1: Portada
     () => (
-      <div className="flex flex-col items-center justify-center h-full text-center space-y-8 animate-in fade-in duration-1000">
+      <div className="relative flex flex-col items-center justify-center h-full text-center space-y-8 animate-in fade-in duration-1000">
         <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#00a672] to-[#00df9a] flex items-center justify-center shadow-2xl shadow-[#00df9a]/20 mb-4">
           <Presentation className="text-white w-12 h-12" />
         </div>
@@ -96,12 +96,12 @@ export default function Dashboard() {
         </div>
         <motion.button
           onClick={openGerencia}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.5 }}
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.98 }}
-          className="group relative flex items-center gap-3 px-7 py-4 rounded-xl border border-[#00df9a]/40 bg-[#00df9a]/10 text-[#00df9a] font-bold uppercase tracking-widest text-sm shadow-lg shadow-[#00df9a]/10 hover:bg-[#00df9a] hover:text-[#02120e] transition-colors"
+          className="group absolute top-0 right-0 !mt-0 z-10 flex items-center gap-3 px-6 py-3 rounded-xl border border-[#00df9a]/40 bg-[#00df9a]/10 text-[#00df9a] font-bold uppercase tracking-widest text-sm shadow-lg shadow-[#00df9a]/10 hover:bg-[#00df9a] hover:text-[#02120e] transition-colors"
         >
           <span className="absolute inset-0 rounded-xl border border-[#00df9a]/50 animate-ping opacity-20 pointer-events-none" />
           <Briefcase className="w-5 h-5" />
