@@ -80,7 +80,7 @@ export default function Dashboard() {
   const slides = [
     // Slide 1: Portada
     () => (
-      <div className="relative flex flex-col items-center justify-center h-full text-center space-y-8 animate-in fade-in duration-1000">
+      <div className="flex flex-col items-center justify-center h-full text-center space-y-8 animate-in fade-in duration-1000">
         <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#00a672] to-[#00df9a] flex items-center justify-center shadow-2xl shadow-[#00df9a]/20 mb-4">
           <Presentation className="text-white w-12 h-12" />
         </div>
@@ -94,20 +94,6 @@ export default function Dashboard() {
           <p className="text-slate-400 text-sm uppercase tracking-widest font-medium">Actualizado</p>
           <p className="text-white font-mono mt-2">{new Date().toLocaleDateString('es-ES', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
         </div>
-        <motion.button
-          onClick={openGerencia}
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.98 }}
-          className="group absolute top-0 right-0 !mt-0 z-10 flex items-center gap-3 px-6 py-3 rounded-xl border border-[#00df9a]/40 bg-[#00df9a]/10 text-[#00df9a] font-bold uppercase tracking-widest text-sm shadow-lg shadow-[#00df9a]/10 hover:bg-[#00df9a] hover:text-[#02120e] transition-colors"
-        >
-          <span className="absolute inset-0 rounded-xl border border-[#00df9a]/50 animate-ping opacity-20 pointer-events-none" />
-          <Briefcase className="w-5 h-5" />
-          Informe de Gerencia Digital · Otoño 2026
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-        </motion.button>
       </div>
     ),
 
@@ -821,8 +807,24 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">
-          Diapositiva <span className="text-white">{currentSlide + 1}</span> / {slides.length}
+        <div className="flex items-center gap-5">
+          <motion.button
+            onClick={openGerencia}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.5 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.98 }}
+            className="group relative flex items-center gap-2 px-4 py-2 rounded-lg border border-[#00df9a]/40 bg-[#00df9a]/10 text-[#00df9a] font-bold uppercase tracking-widest text-xs shadow-lg shadow-[#00df9a]/10 hover:bg-[#00df9a] hover:text-[#02120e] transition-colors"
+          >
+            <span className="absolute inset-0 rounded-lg border border-[#00df9a]/50 animate-ping opacity-20 pointer-events-none" />
+            <Briefcase className="w-4 h-4" />
+            Informe de Gerencia · Otoño 2026
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </motion.button>
+          <div className="text-xs uppercase tracking-widest text-slate-500 font-bold whitespace-nowrap">
+            Diapositiva <span className="text-white">{currentSlide + 1}</span> / {slides.length}
+          </div>
         </div>
       </header>
 
