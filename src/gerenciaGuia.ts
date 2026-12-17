@@ -19,10 +19,10 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   ],
   // 3. Inversión y costo
   [
-    { titulo: 'Solo publicidad', texto: 'Con los $7,7 millones de pauta, cada matrícula costó $208.108. Cada dato costó $2.808 y cada lead $5.674.' },
-    { titulo: 'Todo el canal', texto: 'Sumando el equipo, el canal cuesta $35,7 millones: $7,7 de pauta + $28 del equipo ($4 millones al mes por 7 meses). Así, cada matrícula cuesta $964.865.' },
+    { titulo: 'Solo publicidad', texto: 'Con los $7,7 millones de pauta, cada matrícula costó $208.108. Por cada peso de pauta hay 61 pesos en matrículas ($468 millones).' },
+    { titulo: 'Todo el canal', texto: 'Sumando el equipo, el canal cuesta $35,7 millones: $7,7 de pauta + $28 del equipo ($4 millones al mes por 7 meses). Así, cada matrícula cuesta $964.865 y por cada peso del canal hay 13,1 pesos en matrículas.' },
     { titulo: 'Fácil de recordar', texto: 'Aun con todo incluido, una matrícula vale en promedio $12,7 millones: más de 13 veces lo que cuesta.' },
-    { titulo: 'La gráfica', texto: 'Muestra el costo por dato y por lead de cada mes. Agosto fue el mes más caro porque llegaron menos datos. La línea punteada es el costo por lead promedio.' },
+    { titulo: 'La gráfica', texto: 'Muestra el costo por dato y por lead de cada mes (en promedio, $2.808 por dato y $5.674 por lead). Agosto fue el mes más caro porque llegaron menos datos. La línea punteada es el costo por lead promedio.' },
   ],
   // 4. Mes a mes
   [

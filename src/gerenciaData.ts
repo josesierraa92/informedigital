@@ -20,6 +20,7 @@ export const resumen = {
   costoTotalCanal: 35_700_000, // pauta ($7,7 M) + equipo ($4 M al mes x 7 meses)
   costoEquipo: 28_000_000, // $4 M al mes x 7 meses (abril a octubre)
   costoPorMatriculaTotal: 964_865, // $35,7 M / 37
+  retornoCanal: 13.1, // veces el valor de matrículas sobre todo el canal ($468,1 M / $35,7 M)
   valorPromedioMatricula: 12_650_876, // $468,1 M / 37
   pctFiltro: 49.5,
   mejorFiltro: 56.5,
