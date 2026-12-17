@@ -132,15 +132,14 @@ const Slide = ({ children, className }: { children: ReactNode; className?: strin
 );
 
 // Etiqueta de matrículas: pastilla verde sobre el punto, legible sobre cualquier fondo.
-function FiltroLabel(props: { x?: number | string; y?: number | string; width?: number | string; index?: number }) {
-  const x = Number(props.x), y = Number(props.y), w = Number(props.width);
-  const m = props.index != null ? mensual[props.index] : undefined;
-  if (!m || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w)) return null;
-  const cx = x + w / 2;
+function FiltroMesTick(props: { x?: number | string; y?: number | string; payload?: { value?: string } }) {
+  const x = Number(props.x), y = Number(props.y);
+  const m = mensual.find(r => r.mes === props.payload?.value);
+  if (!m || !Number.isFinite(x) || !Number.isFinite(y)) return <g />;
   return (
-    <g pointerEvents="none">
-      <text x={cx} y={y - 30} textAnchor="middle" fill="#fff" fontSize={16} fontWeight={800}>{fmt(m.crm)} al CRM</text>
-      <text x={cx} y={y - 10} textAnchor="middle" fill="#94a3b8" fontSize={13} fontWeight={700}>{fmt(m.pctFiltro, 1)} %</text>
+    <g>
+      <text x={x} y={y + 12} textAnchor="middle" fill="#94a3b8" fontSize={12}>{m.mes}</text>
+      <text x={x} y={y + 30} textAnchor="middle" fill="#00df9a" fontSize={13} fontWeight={800}>{fmt(m.pctFiltro, 1)} %</text>
     </g>
   );
 }
@@ -356,26 +355,26 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             <Kpi label={`pasaron el filtro y entraron al CRM (${fmt(resumen.noPasaronFiltro)} no pasaron)`} tone="accent"><CountUp value={resumen.leadsCRM} /></Kpi>
             <Kpi label="de los datos pasa el filtro" tone="blue"><CountUp value={resumen.pctFiltro} decimals={1} suffix=" %" /></Kpi>
           </div>
-          <Panel title="Datos que pasaron el filtro al CRM y % del mes · línea: promedio 49,5 %">
+          <Panel title="Datos que llegaron frente a los que pasaron el filtro al CRM, por mes">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mensual} margin={{ top: 48, right: 20, left: 0, bottom: 0 }}>
+              <BarChart data={mensual} margin={{ top: 28, right: 20, left: 0, bottom: 0 }} barGap={6}>
                 <CartesianGrid stroke="#053629" vertical={false} />
-                <XAxis dataKey="mes" {...axisTick} />
-                <YAxis {...axisTick} domain={[0, 70]} tickFormatter={(v: number) => `${v}%`} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => `${fmt(Number(v), 1)} %`} />
-                <ReferenceLine y={resumen.pctFiltro} stroke="#94a3b8" strokeDasharray="4 4" />
-                <Bar dataKey="pctFiltro" name="% pasó filtro" radius={[6, 6, 0, 0]} barSize={48} animationDuration={1300}>
-                  {mensual.map(m => (
-                    <Cell key={m.mes} fill="#0ea5e9" fillOpacity={m.estimado ? 0.4 : 0.9} />
-                  ))}
-                  <LabelList dataKey="pctFiltro" content={FiltroLabel} />
+                <XAxis dataKey="mes" {...axisTick} height={46} interval={0} tick={FiltroMesTick} />
+                <YAxis {...axisTick} domain={[0, 550]} ticks={[0, 100, 200, 300, 400, 500]} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
+                <Legend iconType="circle" verticalAlign="top" align="right" wrapperStyle={{ top: -4, fontSize: 13 }} />
+                <Bar dataKey="datos" name="Datos que llegaron" fill="#475569" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1200}>
+                  <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={12} fontWeight={700} formatter={(v) => fmt(Number(v))} />
+                </Bar>
+                <Bar dataKey="crm" name="Pasaron al CRM" fill="#0ea5e9" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1400}>
+                  <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={12} fontWeight={800} formatter={(v) => fmt(Number(v))} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </Panel>
         </div>
         <Phrase>Los asesores no pierden tiempo con datos que no van a estudiar: <b className="text-white">todo su esfuerzo va a los 1.357 leads</b> que sí tienen perfil.</Phrase>
-        <Note>«No pasaron filtro»: datos registrados en el Calendario de canal digital que no entran al CRM. Abril a junio (barras tenues), estimados con la tasa de julio a noviembre; abril y mayo, carga inicial repartida. Los datos que no pasan el filtro igual cuestan pauta.</Note>
+        <Note>«No pasaron filtro»: datos registrados en el Calendario de canal digital que no entran al CRM. Debajo de cada mes, el % que pasó el filtro. Abril a junio, «no pasaron» estimado con la tasa de julio a noviembre; abril y mayo, carga inicial repartida. Los datos que no pasan el filtro igual cuestan pauta.</Note>
       </Slide>
     ),
 
