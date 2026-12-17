@@ -8,7 +8,8 @@ export type TarjetaGuia = { titulo: string; texto: string };
 export const nombresDiapositivas = [
   'Portada', 'Inversión y costo', 'Digital frente a los demás canales', 'Mes a mes',
   'Calidad del dato', 'Embudo comercial', 'Mezcla del dato', 'Resultados por universidad',
-  'Programas y áreas', 'Equipo comercial', 'Conclusiones y recomendaciones', 'Gracias',
+  'Programas y áreas', 'Equipo comercial', 'Por qué Digital convierte menos',
+  'Conclusiones y recomendaciones', 'Gracias',
 ];
 
 // Canal para sincronizar la presentación y la guía abierta en otra ventana/pantalla.
@@ -84,12 +85,21 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
     { titulo: 'Rapidez', texto: 'Normalmente un lead de Digital paga la reserva unos 12 días después de entrar al CRM (mediana de 29 matrículas).' },
     { titulo: 'Si preguntan', texto: '«Otros» son Karen, Stefani y Daniel.' },
   ],
-  // 11. Conclusiones
+  // 11. Por qué Digital convierte menos
+  [
+    { titulo: 'Qué muestra', texto: 'De cada canal, cuántos leads llegan a cupón (barra azul) y, de esos cupones, cuántos terminan en matrícula (barra verde).' },
+    { titulo: 'Por qué pasa', texto: 'El lead de Facebook deja sus datos mientras navega, sin haber buscado a la universidad. Solo 8 de cada 100 llegan con interés alto; en los presenciales son 27 y en los referidos 57.' },
+    { titulo: 'Lo importante', texto: 'Cuando un lead de Digital llega a cupón, se matriculan 43 de cada 100: casi como los presenciales (46) y más que Corporativo (34). El cierre funciona.' },
+    { titulo: 'Para comparar', texto: 'Frente a Lista Cerrada, que también llama a personas que no pidieron información, Digital convierte casi el doble: 3,0 % contra 1,6 %.' },
+    { titulo: 'Qué proponemos', texto: 'Calentar el lead antes de pasarlo al asesor (contacto rápido, mensajes y contenido) para que más lleguen a cupón.' },
+    { titulo: 'Si preguntan', texto: 'Aquí Digital da 3,0 % porque solo cuenta los 1.253 leads de Otoño 2026; en el resto del informe es 2,7 % porque incluye leads de otras convocatorias. El CRM no separa Facebook de otras fuentes digitales.' },
+  ],
+  // 12. Conclusiones
   [
     { titulo: 'En una frase', texto: 'Digital es rentable y constante: con $1,1 millones al mes de pauta trae unos 392 datos y más de 5 matrículas.' },
     { titulo: 'Qué proponemos', texto: 'Mantener la pauta, dar más peso a Educación y maestrías, copiar el método de Jineth y contactar antes de 24 horas.' },
   ],
-  // 12. Gracias
+  // 13. Gracias
   [
     { titulo: 'Cierre', texto: 'Agradecer la atención y abrir el espacio para preguntas.' },
   ],

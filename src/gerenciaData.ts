@@ -177,6 +177,20 @@ export const primavera = {
   ],
 };
 
+// Por qué Digital convierte menos: conversión por canal de ingreso en todo el CRM
+// (export del 17/12/2026, leads de la convocatoria Otoño 2026; Digital = 1.253, por eso
+// aquí da 3,0 % y no 2,7 %, que incluye leads de otras convocatorias).
+// Presenciales = Eventos, Carta de Intención, los 4 stands, Front, Ferias y visitas.
+// pctCupon = cupones / leads · pctCierre = matrículas / cupones ·
+// pctAlto = % con nivel de interés «Alto» sobre los leads que tienen ese campo registrado.
+export const conversionPorCanal = [
+  { name: 'Referido', leads: 203, cupones: 136, matriculas: 120, pctCupon: 67.0, pctCierre: 88.2, pctAlto: 57 },
+  { name: 'Presenciales', leads: 1426, cupones: 570, matriculas: 263, pctCupon: 40.0, pctCierre: 46.1, pctAlto: 27 },
+  { name: 'Corporativo', leads: 7022, cupones: 1426, matriculas: 486, pctCupon: 20.3, pctCierre: 34.1, pctAlto: 10 },
+  { name: 'Digital', leads: 1253, cupones: 86, matriculas: 37, pctCupon: 6.9, pctCierre: 43.0, pctAlto: 8 },
+  { name: 'Lista Cerrada', leads: 1539, cupones: 46, matriculas: 25, pctCupon: 3.0, pctCierre: 54.3, pctAlto: 4 },
+];
+
 export const recomendaciones = [
   { titulo: 'Sostener la pauta', texto: 'Mantener los $1,1 M mensuales: el flujo de datos es estable y cada matrícula cuesta una fracción de su valor.' },
   { titulo: 'Más peso a Educación y maestrías', texto: 'Educación aporta 21 de las 37 matrículas y 29 son maestrías: los programas de mayor valor, donde la pauta rinde más.' },

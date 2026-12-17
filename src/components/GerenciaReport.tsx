@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence, animate, type Variants } from 'motion/react';
 import {
   ChevronLeft, ChevronRight, ArrowLeft, Briefcase, Wallet, CalendarRange, Filter,
-  Building, BookOpen, Users, Lightbulb, MessageCircle, X, ExternalLink, Target, TrendingDown, Layers, Trophy
+  Building, BookOpen, Users, Lightbulb, MessageCircle, X, ExternalLink, Thermometer, Target, TrendingDown, Layers, Trophy
 } from 'lucide-react';
 import {
   BarChart, Bar, ComposedChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -13,7 +13,7 @@ import { guiaPorDiapositiva, CANAL_GUIA, type MensajeGuia } from '../gerenciaGui
 import {
   resumen, mensual, crmPorGrupoMes, embudo,
   matriculasPorUniversidad, matriculasPorNivel, matriculasPorArea, programasMasPedidos,
-  asesores, recomendaciones, ganadosPorCanal, digitalEnCanales, PAUTA_MENSUAL, PAUTA_TOTAL
+  asesores, recomendaciones, conversionPorCanal, ganadosPorCanal, digitalEnCanales, PAUTA_MENSUAL, PAUTA_TOTAL
 } from '../gerenciaData';
 
 // ---------- Estilo compartido ----------
@@ -592,7 +592,56 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 11. Conclusiones
+    // 11. Por qué Digital convierte menos (el lead llega más frío, pero el cierre funciona)
+    () => {
+      const canal = (n: string) => conversionPorCanal.find(c => c.name === n)!;
+      const dig = canal('Digital'), pres = canal('Presenciales'), corp = canal('Corporativo'), ref = canal('Referido'), lista = canal('Lista Cerrada');
+      const pctLabel = (v: unknown) => `${fmt(Number(v))}\u00a0%`;
+      return (
+        <Slide>
+          <SlideHeader icon={<Thermometer className="w-4 h-4" />} eyebrow="Por qué Digital convierte menos"
+            title={<>Digital cierra bien: el lead de Facebook <b className="font-semibold text-[#00df9a]">llega más frío</b></>} />
+          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-5 flex-1 min-h-0">
+            <Panel title="Por canal: % de leads que llegan a cupón y % de cupones que terminan en matrícula">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={conversionPorCanal} margin={{ top: 40, right: 10, left: 10, bottom: 0 }} barCategoryGap="22%">
+                  <XAxis dataKey="name" {...axisTick} interval={0}
+                    tick={({ x, y, payload }) => (
+                      <text x={Number(x)} y={Number(y)} dy={18} textAnchor="middle" fontSize={20}
+                        fill={payload.value === 'Digital' ? ACCENT : '#e2e8f0'} fontWeight={payload.value === 'Digital' ? 800 : 600}>
+                        {payload.value}
+                      </text>
+                    )} />
+                  <YAxis hide domain={[0, 100]} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => pctLabel(v)} />
+                  <Legend verticalAlign="top" height={44} wrapperStyle={{ fontSize: 18, color: '#e2e8f0' }} itemSorter={(it) => (it.dataKey === 'pctCupon' ? 0 : 1)} />
+                  <Bar dataKey="pctCupon" name="Llegan a cupón" fill="#0ea5e9" radius={[6, 6, 0, 0]} animationDuration={1300}>
+                    <LabelList dataKey="pctCupon" position="top" fill="#fff" fontSize={20} fontWeight={700} formatter={pctLabel} />
+                  </Bar>
+                  <Bar dataKey="pctCierre" name="Del cupón a matrícula" fill={ACCENT} radius={[6, 6, 0, 0]} animationDuration={1500}>
+                    <LabelList dataKey="pctCierre" position="top" fill="#fff" fontSize={20} fontWeight={700} formatter={pctLabel} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </Panel>
+            <div className="flex flex-col gap-4 min-h-0">
+              <Kpi label={`de los leads de Digital llegan con interés alto (presenciales ${pres.pctAlto}\u00a0%, referidos ${ref.pctAlto}\u00a0%)`} className="flex-1 justify-center">
+                <span className="text-6xl">{`${dig.pctAlto}\u00a0%`}</span>
+              </Kpi>
+              <Kpi label={`de los cupones de Digital terminan en matrícula: casi como los presenciales (${fmt(pres.pctCierre)}\u00a0%) y más que Corporativo (${fmt(corp.pctCierre)}\u00a0%)`} tone="accent" className="flex-1 justify-center">
+                <span className="text-6xl">{pctLabel(dig.pctCierre)}</span>
+              </Kpi>
+              <Kpi label={`conversión de Digital frente a ${fmt(lista.matriculas / lista.leads * 100, 1)}\u00a0% de Lista Cerrada, el otro canal que llama a personas en frío`} tone="blue" className="flex-1 justify-center">
+                <span className="text-6xl">{`${fmt(dig.matriculas / dig.leads * 100, 1)}\u00a0%`}</span>
+              </Kpi>
+            </div>
+          </div>
+          <Phrase>El reto no es cerrar mejor: es <b className="text-[#00df9a]">calentar el lead</b> antes de pasarlo al asesor, para que más leads de Digital lleguen a cupón.</Phrase>
+        </Slide>
+      );
+    },
+
+    // 12. Conclusiones
     () => (
       <Slide>
         <SlideHeader icon={<Lightbulb className="w-4 h-4" />} eyebrow="Conclusiones y recomendaciones"
@@ -615,7 +664,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 12. Gracias
+    // 13. Gracias
     () => (
       <Slide className="items-center justify-center text-center relative overflow-hidden">
         <motion.div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-[#00df9a]/10 rounded-full blur-3xl pointer-events-none"
