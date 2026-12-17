@@ -7,15 +7,15 @@ export const PAUTA_MENSUAL = 1_100_000;
 export const PAUTA_TOTAL = 7_700_000; // abril a octubre
 
 export const resumen = {
-  datosCaptados: 2742, // mayo-octubre, incluye estimado de «no pasaron filtro» en mayo y junio
+  datosCaptados: 2742, // abril-octubre (abril y mayo repartidos), incluye estimado de «no pasaron filtro» antes de julio
   leadsCRM: 1357,
   noPasaronFiltro: 1385,
   leadsConvocatoria: 1252, // leads de Digital con convocatoria Otoño 2026 en el CRM
   matriculas: 38,
   valorMatriculas: 476_000_000,
   retorno: 62, // veces el valor de matrículas sobre la pauta
-  costoPorDato: 2407,
-  costoPorLead: 4864,
+  costoPorDato: 2808, // $7,7 M / 2.742 datos
+  costoPorLead: 5674, // $7,7 M / 1.357 leads
   costoPorMatricula: 202_632,
   valorPromedioMatricula: 12_500_000,
   pctFiltro: 49.5,
@@ -28,14 +28,16 @@ export const resumen = {
 };
 
 // Mes a mes. estimado = «no pasaron filtro» estimado (antes de julio no se registraba).
+// repartido = el CRM abrió el 18 de mayo con la carga de abril y mayo juntas: ese total
+// (864 datos, 419 al CRM, 445 no pasaron) se reparte en partes iguales entre los dos meses.
 export const mensual = [
-  { mes: 'Abril', datos: 0, crm: 0, noFiltro: 0, pctFiltro: null as number | null, matriculas: 6, estimado: false, sinRegistro: true },
-  { mes: 'Mayo', datos: 864, crm: 419, noFiltro: 445, pctFiltro: 48.5, matriculas: 3, estimado: true, sinRegistro: false },
-  { mes: 'Junio', datos: 381, crm: 185, noFiltro: 196, pctFiltro: 48.6, matriculas: 4, estimado: true, sinRegistro: false },
-  { mes: 'Julio', datos: 484, crm: 228, noFiltro: 256, pctFiltro: 47.1, matriculas: 9, estimado: false, sinRegistro: false },
-  { mes: 'Agosto', datos: 277, crm: 137, noFiltro: 140, pctFiltro: 49.5, matriculas: 3, estimado: false, sinRegistro: false },
-  { mes: 'Septiembre', datos: 338, crm: 191, noFiltro: 147, pctFiltro: 56.5, matriculas: 6, estimado: false, sinRegistro: false },
-  { mes: 'Octubre', datos: 398, crm: 197, noFiltro: 201, pctFiltro: 49.5, matriculas: 7, estimado: false, sinRegistro: false },
+  { mes: 'Abril', datos: 432, crm: 210, noFiltro: 222, pctFiltro: 48.6, matriculas: 6, estimado: true, repartido: true },
+  { mes: 'Mayo', datos: 432, crm: 209, noFiltro: 223, pctFiltro: 48.4, matriculas: 3, estimado: true, repartido: true },
+  { mes: 'Junio', datos: 381, crm: 185, noFiltro: 196, pctFiltro: 48.6, matriculas: 4, estimado: true, repartido: false },
+  { mes: 'Julio', datos: 484, crm: 228, noFiltro: 256, pctFiltro: 47.1, matriculas: 9, estimado: false, repartido: false },
+  { mes: 'Agosto', datos: 277, crm: 137, noFiltro: 140, pctFiltro: 49.5, matriculas: 3, estimado: false, repartido: false },
+  { mes: 'Septiembre', datos: 338, crm: 191, noFiltro: 147, pctFiltro: 56.5, matriculas: 6, estimado: false, repartido: false },
+  { mes: 'Octubre', datos: 398, crm: 197, noFiltro: 201, pctFiltro: 49.5, matriculas: 7, estimado: false, repartido: false },
 ].map(m => ({
   ...m,
   costoDato: m.datos ? Math.round(PAUTA_MENSUAL / m.datos) : null,
@@ -44,7 +46,8 @@ export const mensual = [
 
 // Leads que entraron al CRM por universidad, mes a mes (datos_canal_digital_2026.csv).
 export const crmPorUniversidadMes = [
-  { mes: 'Mayo', UNIR: 300, FUNIR: 38, Asturias: 68, Otras: 13 },
+  { mes: 'Abril', UNIR: 150, FUNIR: 19, Asturias: 34, Otras: 7 }, // abril y mayo: carga conjunta repartida
+  { mes: 'Mayo', UNIR: 150, FUNIR: 19, Asturias: 34, Otras: 6 },
   { mes: 'Junio', UNIR: 152, FUNIR: 28, Asturias: 4, Otras: 1 },
   { mes: 'Julio', UNIR: 210, FUNIR: 1, Asturias: 16, Otras: 1 },
   { mes: 'Agosto', UNIR: 122, FUNIR: 5, Asturias: 7, Otras: 3 },
@@ -110,11 +113,41 @@ export const asesores = [
   { name: 'Otros (Karen, Stefani, Daniel)', leads: 23, matriculas: 0 },
 ].map(a => ({ ...a, conversion: a.leads ? (a.matriculas / a.leads) * 100 : 0 }));
 
+// Matrículas (Ganado) de Otoño 2026 en TODO el CRM, por canal de ingreso.
+// Export completo del CRM del 17/12/2026: 950 ganados en 16 canales.
+// En ese export 37 ganados tienen canal Digital (el informe cuenta 38).
+export const ganadosPorCanal = [
+  { name: 'Corporativo', value: 486 },
+  { name: 'Referido', value: 120 },
+  { name: 'Stand Portal del Quindío', value: 74 },
+  { name: 'Carta de Intención', value: 64 },
+  { name: 'Digital', value: 37 },
+  { name: 'Eventos', value: 35 },
+  { name: 'Stand Arboleda', value: 32 },
+  { name: 'Stand Progreso', value: 29 },
+  { name: 'Front', value: 25 },
+  { name: 'Lista Cerrada', value: 25 },
+  { name: 'Otros 6 canales', value: 23 }, // Telemercadeo 15, Convenios 3, Visita programada 2, Página Web 1, Stand 1, Visita en frío 1
+];
+
+export const digitalEnCanales = {
+  puesto: 5, // en matrículas, de 16 canales
+  canales: 16,
+  ganados: 37,
+  totalGanados: 950,
+  valorMatriculado: 468_082_406, // suma de VALOR FINAL de los 37 ganados de Digital
+  puestoValor: 4, // en valor matriculado (tras Corporativo, Referido y Stand Portal del Quindío)
+  ticket: 12_650_876, // valor final promedio por matrícula de Digital
+  ticketPromedioCanales: 11_155_485, // promedio de los 888 ganados con valor final, todos los canales
+  pctMaestrias: 78, // 29 de 37: la más alta entre los canales con 20+ matrículas
+  listaCerrada: { ganados: 25, valorM: 275 }, // la otra fuente masiva de datos (1.539 leads; $275,4 M)
+};
+
 // Lo que viene: Primavera 2027 (CRM al 7 dic 2026).
 export const primavera = {
   leads: 244,
   valorando: 48,
-  ganados: 4,
+  ganados: 7, // 4 en noviembre y 3 en diciembre (al 17/12)
   guardadosOtono: 78, // leads de Otoño 2026 en «Siguiente convocatoria»
   estados: [
     { name: 'Perdido', value: 142 },
@@ -123,7 +156,7 @@ export const primavera = {
     { name: 'Por contactar', value: 16 },
     { name: 'Descartado', value: 8 },
     { name: 'Siguiente Convocatoria', value: 7 },
-    { name: 'Ganado', value: 4 },
+    { name: 'Ganado', value: 7 }, // actualizado al 17/12; el resto de estados, corte 7/12
   ],
 };
 

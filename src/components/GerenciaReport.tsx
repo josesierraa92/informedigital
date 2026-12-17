@@ -2,7 +2,7 @@ import { useState, useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence, animate, type Variants } from 'motion/react';
 import {
   ChevronLeft, ChevronRight, ArrowLeft, Briefcase, Wallet, CalendarRange, Filter,
-  Building, BookOpen, Users, Timer, Rocket, Lightbulb, Target, TrendingDown, Layers
+  Building, BookOpen, Users, Timer, Rocket, Lightbulb, Target, TrendingDown, Layers, Trophy
 } from 'lucide-react';
 import {
   BarChart, Bar, ComposedChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -12,7 +12,7 @@ import { cn } from '../utils';
 import {
   resumen, mensual, crmPorUniversidadMes, embudo, leadsPorUniversidad,
   matriculasPorUniversidad, matriculasPorNivel, matriculasPorArea, programasMasPedidos,
-  asesores, primavera, recomendaciones, PAUTA_MENSUAL, PAUTA_TOTAL
+  asesores, primavera, recomendaciones, ganadosPorCanal, digitalEnCanales, PAUTA_MENSUAL, PAUTA_TOTAL
 } from '../gerenciaData';
 
 // ---------- Estilo compartido ----------
@@ -131,6 +131,33 @@ const Slide = ({ children, className }: { children: ReactNode; className?: strin
   </motion.div>
 );
 
+// Etiqueta de matrículas: pastilla verde sobre el punto, legible sobre cualquier fondo.
+function FiltroLabel(props: { x?: number | string; y?: number | string; width?: number | string; index?: number }) {
+  const x = Number(props.x), y = Number(props.y), w = Number(props.width);
+  const m = props.index != null ? mensual[props.index] : undefined;
+  if (!m || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w)) return null;
+  const cx = x + w / 2;
+  return (
+    <g pointerEvents="none">
+      <text x={cx} y={y - 30} textAnchor="middle" fill="#fff" fontSize={16} fontWeight={800}>{fmt(m.crm)} al CRM</text>
+      <text x={cx} y={y - 10} textAnchor="middle" fill="#94a3b8" fontSize={13} fontWeight={700}>{fmt(m.pctFiltro, 1)} %</text>
+    </g>
+  );
+}
+
+function MatriculaLabel(props: { x?: number | string; y?: number | string; value?: number | string }) {
+  const x = Number(props.x), y = Number(props.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const text = `${props.value} matr.`;
+  const w = text.length * 7.6 + 14;
+  return (
+    <g pointerEvents="none">
+      <rect x={x - w / 2} y={y - 34} width={w} height={22} rx={11} fill="#00df9a" />
+      <text x={x} y={y - 19} textAnchor="middle" fill="#02120e" fontSize={13} fontWeight={800}>{text}</text>
+    </g>
+  );
+}
+
 export default function GerenciaReport({ onBack }: { onBack: () => void }) {
   // Se puede enlazar directo a una diapositiva con #gerencia/N (N desde 1).
   const [current, setCurrent] = useState(() => {
@@ -138,7 +165,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     return Number.isFinite(n) && n > 0 ? n - 1 : 0;
   });
 
-  const datosMeses = mensual.filter(m => !m.sinRegistro);
   const maxAsesor = Math.max(...asesores.map(a => a.matriculas));
 
   const slides: (() => ReactNode)[] = [
@@ -184,7 +210,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           <Kpi label="en matrículas por cada $1 de pauta" tone="blue"><CountUp value={resumen.retorno} suffix="×" /></Kpi>
           <Kpi label="de pauta por cada matrícula"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
         </div>
-        <Note>Pauta: $1.100.000 al mes, de abril a octubre ($7.700.000). Matrículas: ganados de la convocatoria Otoño 2026, con su valor final. El valor de matrículas es lo que pagan los estudiantes a la universidad, no el ingreso de Unieduca. *Datos de mayo a octubre (el registro empieza en mayo); en mayo y junio incluye una estimación de «no pasaron filtro».</Note>
+        <Note>Pauta: $1.100.000 al mes, de abril a octubre ($7.700.000). Matrículas: ganados de la convocatoria Otoño 2026, con su valor final. El valor de matrículas es lo que pagan los estudiantes a la universidad, no el ingreso de Unieduca. *Datos de abril a octubre. El CRM abrió el 18 de mayo con abril y mayo juntos, así que esa carga se repartió en partes iguales entre los dos meses; antes de julio incluye una estimación de «no pasaron filtro».</Note>
       </Slide>
     ),
 
@@ -192,7 +218,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<Wallet className="w-4 h-4" />} eyebrow="Inversión y costo"
-          title={<>Cada dato costó <b className="font-semibold text-sky-400">$2.407</b> y cada matrícula <b className="font-semibold text-[#00df9a]">$202.632</b></>} />
+          title={<>Cada dato costó <b className="font-semibold text-sky-400">$2.808</b> y cada matrícula <b className="font-semibold text-[#00df9a]">$202.632</b></>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-5 flex-1 min-h-0">
           <div className="grid grid-cols-2 gap-4 auto-rows-fr">
             <Kpi label="presupuesto mensual de pauta"><CountUp value={PAUTA_MENSUAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
@@ -204,7 +230,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </div>
           <Panel title="Costo por dato y por lead, mes a mes">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={datosMeses} margin={{ top: 20, right: 20, left: 10, bottom: 0 }}>
+              <ComposedChart data={mensual} margin={{ top: 20, right: 20, left: 10, bottom: 0 }}>
                 <CartesianGrid stroke="#053629" vertical={false} />
                 <XAxis dataKey="mes" {...axisTick} />
                 <YAxis {...axisTick} tickFormatter={(v: number) => `$${fmt(v / 1000, 1)}k`} />
@@ -220,7 +246,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </Panel>
         </div>
         <Phrase>El valor de <b className="text-white">una sola matrícula promedio</b> equivale a <b className="text-[#00df9a]">más de 11 meses</b> de pauta digital.</Phrase>
-        <Note>Costo por dato y por lead: pauta de mayo a octubre ($6,6 M) sobre los datos de esos meses, porque abril no tiene registro de datos. Costo por matrícula: pauta de abril a octubre ($7,7 M) sobre las 38 matrículas. La línea punteada es el costo por lead promedio.</Note>
+        <Note>Costo por dato, por lead y por matrícula: pauta de abril a octubre ($7,7 M) sobre 2.742 datos, 1.357 leads y 38 matrículas. Abril y mayo llevan la carga inicial del CRM repartida en partes iguales. La línea punteada es el costo por lead promedio.</Note>
       </Slide>
     ),
 
@@ -231,18 +257,22 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           title={<>Datos todos los meses y matrículas en cada mes · <b className="font-semibold text-[#00df9a]">julio, el mejor con 9</b></>} />
         <Panel title="Datos captados (al CRM + no pasaron filtro) y matrículas por mes de cierre" className="flex-1 min-h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={mensual} margin={{ top: 24, right: 20, left: 0, bottom: 0 }}>
+            {/* Barras en la mitad de abajo (eje izq. hasta 1.250) y línea de matrículas arriba
+                (eje der. empieza en -12) para que no se crucen y las cifras se lean. */}
+            <ComposedChart data={mensual} margin={{ top: 40, right: 20, left: 0, bottom: 0 }}>
               <CartesianGrid stroke="#053629" vertical={false} />
               <XAxis dataKey="mes" {...axisTick} />
-              <YAxis yAxisId="d" {...axisTick} />
-              <YAxis yAxisId="m" orientation="right" {...axisTick} allowDecimals={false} domain={[0, 12]} />
+              <YAxis yAxisId="d" {...axisTick} domain={[0, 1250]} ticks={[0, 250, 500]} />
+              <YAxis yAxisId="m" orientation="right" hide domain={[-12, 10]} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
               <Legend iconType="circle" />
               <Bar yAxisId="d" dataKey="crm" stackId="a" name="Al CRM" fill="#0ea5e9" barSize={46} animationDuration={1200} />
-              <Bar yAxisId="d" dataKey="noFiltro" stackId="a" name="No pasaron filtro" fill="#334155" radius={[6, 6, 0, 0]} animationDuration={1200} />
+              <Bar yAxisId="d" dataKey="noFiltro" stackId="a" name="No pasaron filtro" fill="#475569" radius={[6, 6, 0, 0]} animationDuration={1200}>
+                <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={12} fontWeight={600} formatter={(v) => fmt(Number(v))} />
+              </Bar>
               <Line yAxisId="m" dataKey="matriculas" name="Matrículas" stroke="#00df9a" strokeWidth={3}
                 dot={{ r: 6, fill: '#00df9a', stroke: '#02120e', strokeWidth: 2 }} animationDuration={1800}>
-                <LabelList dataKey="matriculas" position="top" fill="#00df9a" fontSize={13} fontWeight={700} />
+                <LabelList dataKey="matriculas" content={MatriculaLabel} />
               </Line>
             </ComposedChart>
           </ResponsiveContainer>
@@ -256,10 +286,10 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               {mensual.map(m => (
                 <tr key={m.mes} className="border-t border-[#053629]/60 hover:bg-[#053629]/30">
                   <td className="px-3 py-1 text-left text-slate-200">{m.mes}</td>
-                  <td className="px-3 py-1 text-right">{m.sinRegistro ? '—' : fmt(m.datos)}</td>
-                  <td className="px-3 py-1 text-right">{m.sinRegistro ? '—' : fmt(m.crm)}</td>
-                  <td className="px-3 py-1 text-right">{m.sinRegistro ? '—' : `${fmt(m.noFiltro)}${m.estimado ? '*' : ''}`}</td>
-                  <td className="px-3 py-1 text-right">{m.pctFiltro == null ? '—' : `${fmt(m.pctFiltro, 1)} %`}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.datos)}{m.repartido ? '†' : ''}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.crm)}{m.repartido ? '†' : ''}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.noFiltro)}{m.estimado ? '*' : ''}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.pctFiltro, 1)} %</td>
                   <td className="px-3 py-1 text-right font-bold text-[#00df9a]">{m.matriculas}</td>
                   <td className="px-3 py-1 text-right">{m.costoDato ? money(m.costoDato) : '—'}</td>
                   <td className="px-3 py-1 text-right">{m.costoLead ? money(m.costoLead) : '—'}</td>
@@ -268,12 +298,12 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               <tr className="border-t border-[#00df9a]/40 bg-[#00df9a]/5 font-bold text-white">
                 <td className="px-3 py-1">Total</td><td className="px-3 py-1 text-right">2.742</td><td className="px-3 py-1 text-right">1.357</td>
                 <td className="px-3 py-1 text-right">1.385</td><td className="px-3 py-1 text-right">49,5 %</td><td className="px-3 py-1 text-right text-[#00df9a]">38</td>
-                <td className="px-3 py-1 text-right">$2.407</td><td className="px-3 py-1 text-right">$4.864</td>
+                <td className="px-3 py-1 text-right">{money(resumen.costoPorDato)}</td><td className="px-3 py-1 text-right">{money(resumen.costoPorLead)}</td>
               </tr>
             </tbody>
           </table>
         </motion.div>
-        <Note>Matrículas por mes de cierre. Abril: la pauta corrió, pero el registro de datos empieza en mayo. *Estimado con la tasa de filtro de julio a noviembre (48,5 %): antes de julio no se registraban los que no pasaban. Mayo incluye la carga inicial del CRM (18 de mayo).</Note>
+        <Note>Matrículas por mes de cierre. †El CRM abrió el 18 de mayo con los datos de abril y mayo juntos (864): se repartieron en partes iguales entre los dos meses. *Estimado con la tasa de filtro de julio a noviembre (48,5 %): antes de julio no se registraban los que no pasaban.</Note>
       </Slide>
     ),
 
@@ -311,7 +341,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </ResponsiveContainer>
           </Panel>
         </div>
-        <Note>Izquierda: leads de Digital que entraron al CRM cada mes, mayo a octubre (todas las convocatorias, 1.357). «Otras»: Summa University, IEP y UNAC. Derecha: leads de Digital con convocatoria Otoño 2026 en el CRM, por universidad.</Note>
+        <Note>Izquierda: leads de Digital que entraron al CRM cada mes, abril a octubre (todas las convocatorias, 1.357; abril y mayo, carga inicial repartida). «Otras»: Summa University, IEP y UNAC. Derecha: leads de Digital con convocatoria Otoño 2026 en el CRM, por universidad.</Note>
       </Slide>
     ),
 
@@ -353,7 +383,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             })}
           </motion.div>
           <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">38 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
-          <Note>Datos y CRM: mayo a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
+          <Note>Datos y CRM: abril a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
         </Slide>
       );
     },
@@ -369,50 +399,41 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             <Kpi label="datos sin perfil detenidos antes de llegar a un asesor"><CountUp value={resumen.noPasaronFiltro} /></Kpi>
             <Kpi label="mejor mes de filtro: septiembre" tone="accent"><CountUp value={resumen.mejorFiltro} decimals={1} suffix=" %" /></Kpi>
           </div>
-          <Panel title="% de datos que pasó el filtro, por mes · línea: promedio 49,5 %">
+          <Panel title="Datos que pasaron el filtro al CRM y % del mes · línea: promedio 49,5 %">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={datosMeses} margin={{ top: 24, right: 20, left: 0, bottom: 0 }}>
+              <BarChart data={mensual} margin={{ top: 48, right: 20, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#053629" vertical={false} />
                 <XAxis dataKey="mes" {...axisTick} />
                 <YAxis {...axisTick} domain={[0, 70]} tickFormatter={(v: number) => `${v}%`} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => `${fmt(Number(v), 1)} %`} />
                 <ReferenceLine y={resumen.pctFiltro} stroke="#94a3b8" strokeDasharray="4 4" />
                 <Bar dataKey="pctFiltro" name="% pasó filtro" radius={[6, 6, 0, 0]} barSize={48} animationDuration={1300}>
-                  {datosMeses.map(m => (
+                  {mensual.map(m => (
                     <Cell key={m.mes} fill={m.mes === 'Septiembre' ? ACCENT : '#0ea5e9'} fillOpacity={m.estimado ? 0.4 : 0.9} />
                   ))}
-                  <LabelList dataKey="pctFiltro" position="top" fill="#cbd5e1" fontSize={13} fontWeight={700} formatter={(v) => `${fmt(Number(v), 1)} %`} />
+                  <LabelList dataKey="pctFiltro" content={FiltroLabel} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </Panel>
         </div>
         <Phrase>Los asesores no pierden tiempo con datos que no van a estudiar: <b className="text-white">todo su esfuerzo va a los 1.357 leads</b> que sí tienen perfil.</Phrase>
-        <Note>«No pasaron filtro»: datos registrados en el Calendario de canal digital que no entran al CRM, mayo a octubre. Mayo y junio (barras tenues), estimados con la tasa de julio a noviembre. Los datos que no pasan el filtro igual cuestan pauta.</Note>
+        <Note>«No pasaron filtro»: datos registrados en el Calendario de canal digital que no entran al CRM. Abril a junio (barras tenues), estimados con la tasa de julio a noviembre; abril y mayo, carga inicial repartida. Los datos que no pasan el filtro igual cuestan pauta.</Note>
       </Slide>
     ),
 
     // 8. Universidades
     () => {
-      const conv = matriculasPorUniversidad.filter(u => u.name !== 'Summa University').sort((a, b) => b.conversion - a.conversion);
       return (
         <Slide>
           <SlideHeader icon={<Building className="w-4 h-4" />} eyebrow="Resultados por universidad"
-            title={<><b className="font-semibold text-sky-400">UNIR</b> pone el volumen y <b className="font-semibold text-[#00df9a]">FUNIR</b> la mejor conversión</>} />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1 min-h-0">
+            title={<>Las <b className="font-semibold text-[#00df9a]">38 matrículas</b> por universidad y por nivel</>} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1 min-h-0">
             <Panel title="Matrículas por universidad">
               <div className="h-full flex flex-col justify-center gap-5">
                 {matriculasPorUniversidad.map((u, i) => (
                   <div key={u.name}><AnimatedBar label={u.name} value={u.matriculas} max={28} display={String(u.matriculas)}
                     color={UNI_COLORS[u.name]} delay={0.2 + i * 0.12} /></div>
-                ))}
-              </div>
-            </Panel>
-            <Panel title="De lead a matrícula">
-              <div className="h-full flex flex-col justify-center gap-5">
-                {conv.map((u, i) => (
-                  <div key={u.name}><AnimatedBar label={u.name} value={u.conversion} max={conv[0].conversion}
-                    display={`${fmt(u.conversion, 1)} %`} color={UNI_COLORS[u.name]} delay={0.3 + i * 0.12} /></div>
                 ))}
               </div>
             </Panel>
@@ -430,13 +451,62 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               </ResponsiveContainer>
             </Panel>
           </div>
-          <Phrase>FUNIR convierte <b className="text-[#00df9a]">más de 1 de cada 9 leads</b>: vale la pena darle más presupuesto en la pauta.</Phrase>
-          <Note>Leads de Digital de la convocatoria Otoño 2026 por universidad: UNIR 1.008, Asturias 162, FUNIR 62, Summa 7, IEP 7, UNAC 6. Summa: 1 matrícula de 7 leads (muestra muy pequeña, no se incluye en la conversión).</Note>
+          <Note>Matrículas (ganados) de Digital en la convocatoria Otoño 2026.</Note>
         </Slide>
       );
     },
 
-    // 9. Programas
+    // 9. Canales de ingreso
+    () => {
+      const d = digitalEnCanales;
+      return (
+        <Slide>
+          <SlideHeader icon={<Trophy className="w-4 h-4" />} eyebrow="Digital frente a los demás canales"
+            title={<>Digital, en el <b className="font-semibold text-[#00df9a]">top 5 de {d.canales} canales</b> de ingreso</>} />
+          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-5 flex-1 min-h-0">
+            <Panel title={`Matrículas de Otoño 2026 por canal de ingreso · ${fmt(d.totalGanados)} en todo el CRM`}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ganadosPorCanal} layout="vertical" margin={{ top: 0, right: 48, left: 0, bottom: 0 }}>
+                  <XAxis type="number" hide />
+                  <YAxis type="category" dataKey="name" width={180} {...axisTick} interval={0}
+                    tick={({ x, y, payload }) => (
+                      <text x={Number(x) - 6} y={Number(y)} dy={4} textAnchor="end" fontSize={13}
+                        fill={payload.value === 'Digital' ? ACCENT : '#94a3b8'} fontWeight={payload.value === 'Digital' ? 800 : 400}>
+                        {payload.value}
+                      </text>
+                    )} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                  <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} animationDuration={1300}>
+                    {ganadosPorCanal.map(c => (
+                      <Cell key={c.name} fill={c.name === 'Digital' ? ACCENT : '#334155'} />
+                    ))}
+                    <LabelList dataKey="value" position="right" fill="#e2e8f0" fontSize={13} fontWeight={700} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </Panel>
+            <div className="grid grid-cols-2 grid-rows-2 gap-4">
+              <Kpi label={`en matrículas entre ${d.canales} canales (${d.ganados} matrículas)`} tone="accent">
+                <CountUp value={d.puesto} suffix=".º" />
+              </Kpi>
+              <Kpi label={`valor matriculado: ${d.puestoValor}.º de ${d.canales} canales`} tone="blue">
+                <CountUp value={d.valorMatriculado / 1e6} prefix="$" suffix=" M" />
+              </Kpi>
+              <Kpi label={`por matrícula, sobre el promedio de todos los canales ($${fmt(d.ticketPromedioCanales / 1e6, 1)} M)`}>
+                <CountUp value={d.ticket / 1e6} decimals={1} prefix="$" suffix=" M" />
+              </Kpi>
+              <Kpi label="de sus matrículas son maestrías: la mezcla más alta de los canales grandes" tone="accent">
+                <CountUp value={d.pctMaestrias} suffix=" %" />
+              </Kpi>
+            </div>
+          </div>
+          <Phrase>Con <b className="text-white">${fmt(PAUTA_TOTAL / 1e6, 1)} M de pauta</b>, Digital matriculó <b className="text-[#00df9a]">${fmt(d.valorMatriculado / 1e6)} M</b> en programas, más que Lista Cerrada, la otra fuente masiva de datos ({d.listaCerrada.ganados} matrículas, ${d.listaCerrada.valorM} M).</Phrase>
+          <Note>Matrículas (Ganado) de la convocatoria Otoño 2026 en todo el CRM, por canal de ingreso; export del 17 de diciembre de 2026. Valor matriculado: suma del valor final de cada matrícula. En ese export, 37 matrículas tienen canal Digital (el informe cuenta 38). «Otros 6 canales»: Telemercadeo (15), Convenios (3), Visita programada (2), Página Web, Stand y Visita en frío (1 c/u).</Note>
+        </Slide>
+      );
+    },
+
+    // 10. Programas
     () => (
       <Slide>
         <SlideHeader icon={<BookOpen className="w-4 h-4" />} eyebrow="Programas y áreas"
@@ -473,7 +543,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 10. Asesores
+    // 11. Asesores
     () => (
       <Slide>
         <SlideHeader icon={<Users className="w-4 h-4" />} eyebrow="Equipo comercial"
@@ -526,48 +596,35 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 11. Velocidad
+    // 12. Velocidad
     () => (
       <Slide>
         <SlideHeader icon={<Timer className="w-4 h-4" />} eyebrow="Velocidad de cierre"
           title={<>Un lead de Digital se cierra en <b className="font-semibold text-[#00df9a]">12 días</b></>} />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1 min-h-0 auto-rows-fr">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0 auto-rows-fr">
           <Kpi label="del ingreso al CRM al pago de la reserva (mediana)" tone="accent" className="justify-center">
             <span className="text-6xl md:text-7xl"><CountUp value={resumen.diasCierre} suffix=" días" /></span>
           </Kpi>
           <Kpi label="valor promedio de cada matrícula" tone="blue" className="justify-center">
             <span className="text-6xl md:text-7xl"><CountUp value={resumen.valorPromedioMatricula / 1e6} decimals={1} prefix="$" suffix=" M" /></span>
           </Kpi>
-          <Kpi label="beca promedio otorgada en los ganados" className="justify-center">
-            <span className="text-6xl md:text-7xl"><CountUp value={resumen.becaPromedio} suffix=" %" /></span>
-          </Kpi>
         </div>
-        <motion.div variants={item} className="bg-[#032018] border border-[#053629] rounded-xl p-5 shrink-0">
-          <div className="flex justify-between text-xs uppercase tracking-widest text-slate-400 font-bold mb-3">
-            <span>Reservas pagadas</span><span className="text-white">37 de 38 ganados · {money(resumen.reservasPagadas)}</span>
-          </div>
-          <div className="h-4 bg-[#053629]/70 rounded-full overflow-hidden">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-[#00a672] to-[#00df9a]"
-              initial={{ width: 0 }} animate={{ width: `${(37 / 38) * 100}%` }} transition={{ duration: 1.4, delay: 0.5 }} />
-          </div>
-        </motion.div>
-        <Phrase>La pauta de un mes alcanza a <b className="text-white">convertirse en matrículas dentro del mismo mes</b>: la inversión se ve rápido en ventas.</Phrase>
-        <Note>Mediana sobre los 30 ganados con fecha de pago de reserva posterior a su ingreso al CRM. Beca: los 35 ganados con descuento registrado. Valor promedio: los 38 ganados.</Note>
+        <Note>Mediana sobre los 30 ganados con fecha de pago de reserva posterior a su ingreso al CRM. Valor promedio: los 38 ganados.</Note>
       </Slide>
     ),
 
-    // 12. Lo que viene
+    // 13. Lo que viene
     () => (
       <Slide>
         <SlideHeader icon={<Rocket className="w-4 h-4" />} eyebrow="Lo que viene"
-          title={<>Primavera 2027 ya arranca con <b className="font-semibold text-sky-400">244 leads</b> y <b className="font-semibold text-[#00df9a]">4 matrículas</b></>} />
+          title={<>Primavera 2027 ya arranca con <b className="font-semibold text-sky-400">244 leads</b> y <b className="font-semibold text-[#00df9a]">{primavera.ganados} matrículas</b></>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-5 flex-1 min-h-0">
           <div className="grid grid-rows-3 gap-4">
             <Kpi label="leads de Primavera 2027 en Valorando / Cupón" tone="accent"><CountUp value={primavera.valorando} /></Kpi>
             <Kpi label="leads de Digital ya inscritos para Primavera 2027" tone="blue"><CountUp value={primavera.leads} /></Kpi>
             <Kpi label="leads de Otoño 2026 guardados para la siguiente convocatoria"><CountUp value={primavera.guardadosOtono} /></Kpi>
           </div>
-          <Panel title="Estado de los 244 leads de Primavera 2027">
+          <Panel title="Estado de los leads de Primavera 2027 en el CRM">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={primavera.estados} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" hide />
@@ -581,18 +638,17 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </ResponsiveContainer>
           </Panel>
         </div>
-        <Phrase>La pauta de Otoño 2026 no termina en octubre: <b className="text-white">deja una base lista</b>. Los 48 en Valorando / Cupón son la prioridad de diciembre y enero.</Phrase>
-        <Note>Estado en el CRM al 7 de diciembre de 2026.</Note>
+        <Note>Matrículas (Ganado) al 17 de diciembre de 2026: 4 en noviembre y 3 en diciembre. Resto de estados y total de leads, corte del 7 de diciembre de 2026.</Note>
       </Slide>
     ),
 
-    // 13. Conclusiones
+    // 14. Conclusiones
     () => (
       <Slide>
         <SlideHeader icon={<Lightbulb className="w-4 h-4" />} eyebrow="Conclusiones y recomendaciones"
           title={<>Digital es un canal <b className="font-semibold text-[#00df9a]">rentable y predecible</b></>} />
         <motion.p variants={item} className="text-lg text-slate-400 max-w-4xl shrink-0">
-          Con $1,1 M al mes trajo en promedio <b className="text-white">457 datos</b> y más de <b className="text-white">5 matrículas mensuales</b>, y cada matrícula vale <b className="text-[#00df9a]">62 veces</b> lo que costó.
+          Con $1,1 M al mes trajo en promedio <b className="text-white">392 datos</b> y más de <b className="text-white">5 matrículas mensuales</b>, y cada matrícula vale <b className="text-[#00df9a]">62 veces</b> lo que costó.
         </motion.p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0 auto-rows-fr">
           {recomendaciones.map((r, i) => (
@@ -606,7 +662,26 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </motion.div>
           ))}
         </div>
-        <Note>Convocatoria Otoño 2026. Promedio de datos sobre mayo a octubre; de matrículas, sobre abril a octubre.</Note>
+        <Note>Convocatoria Otoño 2026. Promedios sobre los 7 meses de pauta, de abril a octubre.</Note>
+      </Slide>
+    ),
+
+    // 15. Gracias
+    () => (
+      <Slide className="items-center justify-center text-center relative overflow-hidden">
+        <motion.div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-[#00df9a]/10 rounded-full blur-3xl pointer-events-none"
+          animate={{ scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
+        <motion.h1 variants={item}
+          className="relative text-8xl md:text-[10rem] lg:text-[12rem] font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white to-[#00df9a] drop-shadow-[0_0_30px_rgba(0,223,154,0.3)] py-4 pr-8">
+          Gracias
+        </motion.h1>
+        <motion.p variants={item} className="relative text-xl md:text-2xl text-[#00df9a]/80 font-light tracking-wide">
+          Por su atención.
+        </motion.p>
+        <motion.div variants={item} className="relative mt-8 flex items-center gap-2 text-slate-400 bg-[#053629]/40 px-4 py-2 rounded-full border border-[#00df9a]/10">
+          <Briefcase className="w-4 h-4 text-[#00df9a]" />
+          <span className="text-sm">Informe de Gerencia · Canal Digital · Otoño 2026</span>
+        </motion.div>
       </Slide>
     ),
   ];
