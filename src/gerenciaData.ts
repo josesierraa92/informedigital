@@ -16,7 +16,10 @@ export const resumen = {
   retorno: 61, // veces el valor de matrículas sobre la pauta ($468,1 M / $7,7 M)
   costoPorDato: 2808, // $7,7 M / 2.742 datos
   costoPorLead: 5674, // $7,7 M / 1.357 leads
-  costoPorMatricula: 208_108, // $7,7 M / 37
+  costoPorMatricula: 208_108, // $7,7 M / 37 (solo la pauta de la estrategia digital)
+  costoTotalCanal: 40_000_000, // costo total del canal según gerencia: pauta + equipo
+  costoEquipo: 32_300_000, // $40 M - $7,7 M de pauta
+  costoPorMatriculaTotal: 1_081_081, // $40 M / 37
   valorPromedioMatricula: 12_650_876, // $468,1 M / 37
   pctFiltro: 49.5,
   mejorFiltro: 56.5,
@@ -84,11 +87,6 @@ export const leadsPorUniversidad = [
   { name: 'UNAC', value: 6 },
 ];
 
-export const leadsPorGrupo = [
-  { name: 'UNIR + FUNIR', value: 1008 + 62 },
-  { name: 'Asturias + Summa', value: 162 + 7 },
-  { name: 'Otros (UNAC, IEP)', value: 6 + 7 },
-];
 
 export const matriculasPorUniversidad = [
   { name: 'UNIR', matriculas: 28, conversion: 2.8 },

@@ -11,7 +11,7 @@ import {
 import { cn } from '../utils';
 import { guiaPorDiapositiva } from '../gerenciaGuia';
 import {
-  resumen, mensual, crmPorGrupoMes, embudo, leadsPorGrupo,
+  resumen, mensual, crmPorGrupoMes, embudo,
   matriculasPorUniversidad, matriculasPorNivel, matriculasPorArea, programasMasPedidos,
   asesores, recomendaciones, ganadosPorCanal, digitalEnCanales, PAUTA_MENSUAL, PAUTA_TOTAL
 } from '../gerenciaData';
@@ -23,9 +23,9 @@ const UNI_COLORS: Record<string, string> = {
   'Summa University': '#a855f7', IEP: '#f43f5e', UNAC: '#64748b', Otras: '#64748b',
 };
 const GRUPOS = [
-  { key: 'unirFunir', name: 'UNIR + FUNIR', color: '#0ea5e9' },
-  { key: 'asturiasSumma', name: 'Asturias + Summa', color: '#f59e0b' },
-  { key: 'otros', name: 'Otros (UNAC, IEP)', color: '#64748b' },
+  { key: 'unirFunir', name: 'UNIR + FUNIR', color: '#0ea5e9', unis: ['UNIR', 'FUNIR'] },
+  { key: 'asturiasSumma', name: 'Asturias + Summa', color: '#f59e0b', unis: ['Asturias', 'Summa University'] },
+  { key: 'otros', name: 'Otros (UNAC, IEP)', color: '#64748b', unis: ['UNAC', 'IEP'] },
 ] as const;
 const totalGrupo = (k: (typeof GRUPOS)[number]['key']) => crmPorGrupoMes.reduce((a, m) => a + m[k], 0);
 
@@ -222,15 +222,15 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<Wallet className="w-4 h-4" />} eyebrow="Inversión y costo"
-          title={<>Cada dato costó <b className="font-semibold text-sky-400">$2.808</b> y cada matrícula <b className="font-semibold text-[#00df9a]">$208.108</b></>} />
+          title={<>Matrícula: <b className="font-semibold text-sky-400">$208.108</b> en pauta, <b className="font-semibold text-[#00df9a]">$1,08 M</b> con todo el canal</>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-5 flex-1 min-h-0">
           <div className="grid grid-cols-2 gap-4 auto-rows-fr">
-            <Kpi label="presupuesto mensual de pauta"><CountUp value={PAUTA_MENSUAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
-            <Kpi label="invertidos de abril a octubre"><CountUp value={PAUTA_TOTAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
+            <Kpi label={`pauta de abril a octubre ($${fmt(PAUTA_MENSUAL / 1e6, 1)} M al mes)`}><CountUp value={PAUTA_TOTAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
+            <Kpi label={`canal completo: pauta + equipo ($${fmt(resumen.costoEquipo / 1e6, 1)} M)`}><CountUp value={resumen.costoTotalCanal / 1e6} prefix="$" suffix=" M" /></Kpi>
             <Kpi label="costo por dato captado" tone="blue"><CountUp value={resumen.costoPorDato} prefix="$" /></Kpi>
             <Kpi label="costo por lead que entró al CRM" tone="blue"><CountUp value={resumen.costoPorLead} prefix="$" /></Kpi>
-            <Kpi label="costo por matrícula ganada" tone="accent"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
-            <Kpi label="valor promedio de una matrícula"><CountUp value={resumen.valorPromedioMatricula / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
+            <Kpi label="por matrícula: solo pauta" tone="blue"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
+            <Kpi label="por matrícula: canal completo ($40 M)" tone="accent"><CountUp value={resumen.costoPorMatriculaTotal} prefix="$" /></Kpi>
           </div>
           <Panel title="Costo por dato y por lead, mes a mes">
             <ResponsiveContainer width="100%" height="100%">
@@ -249,8 +249,8 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </ResponsiveContainer>
           </Panel>
         </div>
-        <Phrase>El valor de <b className="text-white">una sola matrícula promedio</b> equivale a <b className="text-[#00df9a]">más de 11 meses</b> de pauta digital.</Phrase>
-        <Note>Costo por dato, por lead y por matrícula: pauta de abril a octubre ($7,7 M) sobre 2.742 datos, 1.357 leads y 37 matrículas. Abril y mayo llevan la carga inicial del CRM repartida en partes iguales. La línea punteada es el costo por lead promedio.</Note>
+        <Phrase>Aun con el equipo incluido, una matrícula vale <b className="text-[#00df9a]">casi 12 veces</b> lo que cuesta ($12,7 M frente a $1,08 M).</Phrase>
+        <Note>Pauta: $7,7 M (abril a octubre) sobre 2.742 datos, 1.357 leads y 37 matrículas. Canal completo: $40 M (pauta + equipo) sobre 37 matrículas. Línea punteada: costo por lead promedio.</Note>
       </Slide>
     ),
 
@@ -259,7 +259,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       <Slide>
         <SlideHeader icon={<CalendarRange className="w-4 h-4" />} eyebrow="Mes a mes"
           title={<>Datos todos los meses y <b className="font-semibold text-[#00df9a]">matrículas en cada mes</b></>} />
-        <Panel title="Barras: datos del mes (azul: pasaron al CRM · gris: no pasaron) · Línea verde: matrículas" className="flex-1 min-h-[220px]">
+        <Panel title="Barras: datos del mes (azul: pasaron al CRM · gris: no pasaron) · Línea verde: matrículas" className="flex-1">
           <ResponsiveContainer width="100%" height="100%">
             {/* Barras en la mitad de abajo (eje izq. hasta 1.250) y línea de matrículas arriba
                 (eje der. empieza en -12) para que no se crucen y las cifras se lean. */}
@@ -280,39 +280,18 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </ComposedChart>
           </ResponsiveContainer>
         </Panel>
-        <motion.div variants={item} className="overflow-hidden rounded-xl border border-[#053629] shrink-0">
-          <table className="w-full text-base">
-            <thead className="bg-[#032018] text-xs md:text-sm uppercase tracking-wider text-slate-300">
-              <tr>{['Mes', 'Datos', 'Al CRM', 'No pasaron', '% pasó filtro', 'Matrículas', 'Costo / dato', 'Costo / lead'].map(h => <th key={h} className="px-3 py-1 text-right first:text-left font-bold">{h}</th>)}</tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {mensual.map(m => (
-                <tr key={m.mes} className="border-t border-[#053629]/60 hover:bg-[#053629]/30">
-                  <td className="px-3 py-0.5 text-left text-slate-200">{m.mes}</td>
-                  <td className="px-3 py-0.5 text-right">{fmt(m.datos)}</td>
-                  <td className="px-3 py-0.5 text-right">{fmt(m.crm)}</td>
-                  <td className="px-3 py-0.5 text-right">{fmt(m.noFiltro)}</td>
-                  <td className="px-3 py-0.5 text-right">{fmt(m.pctFiltro, 1)} %</td>
-                  <td className="px-3 py-0.5 text-right font-bold text-[#00df9a]">{m.matriculas}</td>
-                  <td className="px-3 py-0.5 text-right">{m.costoDato ? money(m.costoDato) : '—'}</td>
-                  <td className="px-3 py-0.5 text-right">{m.costoLead ? money(m.costoLead) : '—'}</td>
-                </tr>
-              ))}
-              <tr className="border-t border-[#00df9a]/40 bg-[#00df9a]/5 font-bold text-white">
-                <td className="px-3 py-0.5">Total</td><td className="px-3 py-0.5 text-right">2.742</td><td className="px-3 py-0.5 text-right">1.357</td>
-                <td className="px-3 py-0.5 text-right">1.385</td><td className="px-3 py-0.5 text-right">49,5 %</td><td className="px-3 py-0.5 text-right text-[#00df9a]">37</td>
-                <td className="px-3 py-0.5 text-right">{money(resumen.costoPorDato)}</td><td className="px-3 py-0.5 text-right">{money(resumen.costoPorLead)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </motion.div>
         <Note>Cifra sobre cada barra: leads que pasaron al CRM. Abril y mayo: carga inicial del CRM repartida en partes iguales. «No pasaron» de abril a junio: estimado.</Note>
       </Slide>
     ),
 
     // 5. Leads al CRM por universidad, mes a mes
     () => {
-      const totalOtono = leadsPorGrupo.reduce((a, g) => a + g.value, 0);
+      // Misma base que la gráfica: los 1.357 leads que entraron al CRM de abril a octubre.
+      const grupos = GRUPOS.map(g => ({
+        name: g.name, value: totalGrupo(g.key),
+        matriculas: matriculasPorUniversidad.filter(u => (g.unis as readonly string[]).includes(u.name)).reduce((a, u) => a + u.matriculas, 0),
+      }));
+      const totalCrm = grupos.reduce((a, g) => a + g.value, 0);
       return (
         <Slide>
           <SlideHeader icon={<Layers className="w-4 h-4" />} eyebrow="Mezcla del dato"
@@ -342,12 +321,12 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                 </ComposedChart>
               </ResponsiveContainer>
             </Panel>
-            <Panel title={`Total de leads de Digital · Otoño 2026 (${fmt(totalOtono)})`}>
+            <Panel title={`Total por universidad · abril a octubre (${fmt(totalCrm)})`}>
               <div className="h-full flex flex-col">
                 <div className="flex-1 min-h-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={leadsPorGrupo} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="92%"
+                      <Pie data={grupos} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="92%"
                         paddingAngle={2} stroke="none" animationDuration={1400}>
                         {GRUPOS.map(g => <Cell key={g.key} fill={g.color} />)}
                       </Pie>
@@ -355,22 +334,30 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="shrink-0 space-y-2 pt-3">
-                  {leadsPorGrupo.map((g, i) => (
-                    <div key={g.name} className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-lg text-slate-200">
-                        <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: GRUPOS[i].color }} />{g.name}
-                      </span>
-                      <span className="text-2xl font-bold text-white tabular-nums">
-                        {fmt(g.value)} <span className="text-base font-semibold text-slate-400">· {fmt((g.value / totalOtono) * 100, 1)} %</span>
-                      </span>
+                <div className="shrink-0 space-y-2.5 pt-3">
+                  {grupos.map((g, i) => (
+                    <div key={g.name}>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-2 text-lg text-slate-200">
+                          <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: GRUPOS[i].color }} />{g.name}
+                        </span>
+                        <span className="text-2xl font-bold text-white tabular-nums">
+                          {fmt(g.value)} <span className="text-base font-semibold text-slate-400">· {fmt((g.value / totalCrm) * 100, 1)} %</span>
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 pl-6 text-base">
+                        <span className="text-slate-400">{g.matriculas} {g.matriculas === 1 ? 'matrícula' : 'matrículas'}</span>
+                        <span className={cn('font-bold tabular-nums', g.matriculas ? 'text-[#00df9a]' : 'text-slate-500')}>
+                          {fmt((g.matriculas / g.value) * 100, 1)} % conversión
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
             </Panel>
           </div>
-          <Note>Izquierda: leads de Digital que entraron al CRM cada mes, abril a octubre (todas las convocatorias; abril y mayo, carga inicial repartida); cifra arriba: total del mes. Derecha: leads de Digital con convocatoria Otoño 2026 en el CRM.</Note>
+          <Note>Izquierda: leads de Digital que entraron al CRM cada mes, abril a octubre (todas las convocatorias; abril y mayo, carga inicial repartida); cifra arriba: total del mes. Derecha: la suma de esos mismos 1.357 leads por grupo, con sus matrículas de Otoño 2026 y el % de conversión (matrículas / leads).</Note>
         </Slide>
       );
     },
@@ -476,7 +463,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               <Kpi label={`puesto en matrículas entre los ${d.canales} canales de ingreso: dentro del top 5 (${d.ganados} matrículas)`} tone="accent" className="flex-1 justify-center">
                 <span className="text-7xl"><CountUp value={d.puesto} suffix=".º" /></span>
               </Kpi>
-              <Kpi label="canales quedan por debajo de Digital, entre ellos Eventos, los stands de Arboleda y Progreso, Front y Lista Cerrada" tone="blue" className="flex-1 justify-center">
+              <Kpi label="canales quedan por debajo de Digital, entre ellos Eventos, los stands de Arboleda y Progreso, Front y Lista Cerrada, que pueden ser más costosos (personal en sitio, montaje y desplazamientos)" tone="blue" className="flex-1 justify-center">
                 <span className="text-7xl"><CountUp value={d.canales - d.puesto} /></span>
               </Kpi>
             </div>
@@ -636,7 +623,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
         <SlideHeader icon={<Lightbulb className="w-4 h-4" />} eyebrow="Conclusiones y recomendaciones"
           title={<>Digital es un canal <b className="font-semibold text-[#00df9a]">rentable y predecible</b></>} />
         <motion.p variants={item} className="text-xl md:text-2xl text-slate-300 max-w-5xl shrink-0">
-          Con $1,1 M al mes trajo en promedio <b className="text-white">392 datos</b> y más de <b className="text-white">5 matrículas mensuales</b>, y cada matrícula vale <b className="text-[#00df9a]">61 veces</b> lo que costó.
+          Con $1,1 M al mes trajo en promedio <b className="text-white">392 datos</b> y más de <b className="text-white">5 matrículas mensuales</b>, y cada matrícula vale <b className="text-[#00df9a]">61 veces</b> lo que costó en pauta.
         </motion.p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0 auto-rows-fr">
           {recomendaciones.map((r, i) => (

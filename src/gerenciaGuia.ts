@@ -19,8 +19,9 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   ],
   // 3. Inversión y costo
   [
-    { titulo: 'Cuánto costó', texto: 'Cada dato costó $2.808, cada lead que entró al CRM $5.674 y cada matrícula $208.108.' },
-    { titulo: 'Fácil de recordar', texto: 'Una sola matrícula promedio ($12,7 millones) vale más que 11 meses de publicidad.' },
+    { titulo: 'Solo publicidad', texto: 'Con los $7,7 millones de pauta, cada matrícula costó $208.108. Cada dato costó $2.808 y cada lead $5.674.' },
+    { titulo: 'Todo el canal', texto: 'Sumando el equipo, el canal cuesta $40 millones ($7,7 de pauta + $32,3 del equipo). Así, cada matrícula cuesta $1.081.081.' },
+    { titulo: 'Fácil de recordar', texto: 'Aun con todo incluido, una matrícula vale en promedio $12,7 millones: casi 12 veces lo que cuesta.' },
     { titulo: 'La gráfica', texto: 'Muestra el costo por dato y por lead de cada mes. Agosto fue el mes más caro porque llegaron menos datos.' },
   ],
   // 4. Mes a mes
@@ -33,9 +34,10 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   // 5. Mezcla del dato
   [
     { titulo: 'Qué muestra', texto: 'A qué universidad pertenecen los leads que llegan a Digital.' },
-    { titulo: 'Lo principal', texto: 'Casi 9 de cada 10 leads son de UNIR y FUNIR: 1.070 de 1.252 en Otoño 2026.' },
-    { titulo: 'Asturias + Summa', texto: 'Suman 169 leads, el 13,5 %.' },
-    { titulo: 'Otros', texto: 'UNAC e IEP casi no aparecen: 13 leads entre las dos.' },
+    { titulo: 'Lo principal', texto: 'Casi 9 de cada 10 leads son de UNIR y FUNIR: 1.167 de los 1.357 que entraron al CRM.' },
+    { titulo: 'Asturias + Summa', texto: 'Suman 176 leads, el 13 %.' },
+    { titulo: 'Cuántos se matriculan', texto: 'De UNIR y FUNIR salieron 35 matrículas (3 de cada 100 leads). De Asturias y Summa, 2 (1 de cada 100).' },
+    { titulo: 'Otros', texto: 'UNAC e IEP casi no aparecen: 14 leads entre las dos.' },
   ],
   // 6. Calidad del dato
   [
@@ -52,7 +54,7 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   [
     { titulo: 'Qué muestra', texto: 'Todas las matrículas de Otoño 2026 de Unieduca, según el canal por donde llegó el estudiante.' },
     { titulo: 'Dónde está Digital', texto: 'En el puesto 5 de 16 canales, con 37 matrículas.' },
-    { titulo: 'Para destacar', texto: 'Es el único canal en línea del top 5 y le gana a 11 canales, como Eventos, los stands de Arboleda y Progreso y Lista Cerrada.' },
+    { titulo: 'Para destacar', texto: 'Es el único canal en línea del top 5 y le gana a 11 canales, como Eventos, los stands de Arboleda y Progreso y Lista Cerrada. Esos canales pueden salir más caros: necesitan personas en el sitio, montaje y desplazamientos.' },
   ],
   // 9. Programas y áreas
   [
@@ -74,7 +76,7 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   ],
   // 12. Conclusiones
   [
-    { titulo: 'En una frase', texto: 'Digital es rentable y constante: con $1,1 millones al mes trae unos 392 datos y más de 5 matrículas.' },
+    { titulo: 'En una frase', texto: 'Digital es rentable y constante: con $1,1 millones al mes de pauta trae unos 392 datos y más de 5 matrículas.' },
     { titulo: 'Qué proponemos', texto: 'Mantener la pauta, dar más peso a Educación y maestrías, copiar el método de Jineth y contactar antes de 24 horas.' },
   ],
   // 13. Gracias
