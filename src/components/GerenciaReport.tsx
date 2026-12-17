@@ -96,10 +96,6 @@ function Panel({ title, children, className }: { title?: string; children: React
   );
 }
 
-function Note({ children }: { children: ReactNode }) {
-  return <motion.p variants={item} className="text-sm text-slate-400 leading-snug shrink-0">{children}</motion.p>;
-}
-
 function Phrase({ children }: { children: ReactNode }) {
   return (
     <motion.p variants={item} className="text-xl md:text-2xl text-slate-200 border-l-4 border-[#00df9a] pl-4 shrink-0 leading-snug">
@@ -214,7 +210,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           <Kpi label="en matrículas por cada $1 de pauta" tone="blue"><CountUp value={resumen.retorno} suffix="×" /></Kpi>
           <Kpi label="de pauta por cada matrícula"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
         </div>
-        <Note>Pauta: $1.100.000 al mes, de abril a octubre ($7.700.000). Matrículas: ganados de la convocatoria Otoño 2026, con su valor final. El valor de matrículas es lo que pagan los estudiantes a la universidad, no el ingreso de Unieduca. *Datos de abril a octubre. El CRM abrió el 18 de mayo con abril y mayo juntos, así que esa carga se repartió en partes iguales entre los dos meses; antes de julio incluye una estimación de «no pasaron filtro».</Note>
       </Slide>
     ),
 
@@ -250,7 +245,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </Panel>
         </div>
         <Phrase>Aun con el equipo incluido, una matrícula vale <b className="text-[#00df9a]">más de 13 veces</b> lo que cuesta ($12,7 M frente a $964.865).</Phrase>
-        <Note>Pauta: $7,7 M (abril a octubre) sobre 2.742 datos, 1.357 leads y 37 matrículas. Canal completo: $35,7 M (pauta $7,7 M + equipo $4 M al mes por 7 meses) sobre 37 matrículas. Línea punteada: costo por lead promedio.</Note>
       </Slide>
     ),
 
@@ -280,7 +274,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </ComposedChart>
           </ResponsiveContainer>
         </Panel>
-        <Note>Cifra sobre cada barra: leads que pasaron al CRM. Abril y mayo: carga inicial del CRM repartida en partes iguales. «No pasaron» de abril a junio: estimado.</Note>
       </Slide>
     ),
 
@@ -357,7 +350,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               </div>
             </Panel>
           </div>
-          <Note>Izquierda: leads de Digital que entraron al CRM cada mes, abril a octubre (todas las convocatorias; abril y mayo, carga inicial repartida); cifra arriba: total del mes. Derecha: la suma de esos mismos 1.357 leads por grupo, con sus matrículas de Otoño 2026 y el % de conversión (matrículas / leads).</Note>
         </Slide>
       );
     },
@@ -392,7 +384,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </Panel>
         </div>
         <Phrase>Los asesores no pierden tiempo con datos que no van a estudiar: <b className="text-white">todo su esfuerzo va a los 1.357 leads</b> que sí tienen perfil.</Phrase>
-        <Note>«No pasaron filtro»: datos registrados en el Calendario de canal digital que no entran al CRM. Debajo de cada mes, el % que pasó el filtro. Abril a junio, «no pasaron» estimado con la tasa de julio a noviembre; abril y mayo, carga inicial repartida. Los datos que no pasan el filtro igual cuestan pauta.</Note>
       </Slide>
     ),
 
@@ -425,7 +416,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               </ResponsiveContainer>
             </Panel>
           </div>
-          <Note>Matrículas (ganados) de Digital en la convocatoria Otoño 2026.</Note>
         </Slide>
       );
     },
@@ -469,7 +459,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </div>
           </div>
           <Phrase>Digital es el <b className="text-[#00df9a]">único canal en línea del top 5</b>: matricula más que {d.canales - d.puesto} de los {d.canales} canales de ingreso.</Phrase>
-          <Note>Matrículas (Ganado) de la convocatoria Otoño 2026 en todo el CRM, por canal de ingreso; export del 17 de diciembre de 2026.</Note>
         </Slide>
       );
     },
@@ -507,7 +496,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </Panel>
         </div>
         <Phrase>Las creatividades de Educación (inclusión, neuropsicología, psicopedagogía) son las que más venden: <b className="text-white">conviene reforzarlas</b> en la próxima convocatoria.</Phrase>
-        <Note>Programas más pedidos: leads de Digital de Otoño 2026 con título de interés definido. Matrículas por área: facultad del programa ganado.</Note>
       </Slide>
     ),
 
@@ -565,7 +553,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </div>
         </div>
         <Phrase>El método de Jineth (<b className="text-[#00df9a]">5,3 % de conversión</b> sobre 361 leads, la mitad de las matrículas del canal) es el que conviene replicar.</Phrase>
-        <Note>Leads de Digital de la convocatoria Otoño 2026, por asesor asignado. Matrículas: esos leads en estado Ganado. «Otros»: Karen, Stefani y Daniel. Días de cierre: mediana sobre los 29 ganados con pago de reserva posterior a su ingreso al CRM.</Note>
       </Slide>
     ),
 
@@ -612,7 +599,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             })}
           </motion.div>
           <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">37 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
-          <Note>Dentro de cada barra: % sobre los datos captados. Entre barras: % que pasa de una etapa a la siguiente. Datos y CRM: abril a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
         </Slide>
       );
     },
@@ -637,7 +623,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </motion.div>
           ))}
         </div>
-        <Note>Convocatoria Otoño 2026. Promedios sobre los 7 meses de pauta, de abril a octubre.</Note>
       </Slide>
     ),
 

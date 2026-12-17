@@ -22,7 +22,7 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
     { titulo: 'Solo publicidad', texto: 'Con los $7,7 millones de pauta, cada matrícula costó $208.108. Cada dato costó $2.808 y cada lead $5.674.' },
     { titulo: 'Todo el canal', texto: 'Sumando el equipo, el canal cuesta $35,7 millones: $7,7 de pauta + $28 del equipo ($4 millones al mes por 7 meses). Así, cada matrícula cuesta $964.865.' },
     { titulo: 'Fácil de recordar', texto: 'Aun con todo incluido, una matrícula vale en promedio $12,7 millones: más de 13 veces lo que cuesta.' },
-    { titulo: 'La gráfica', texto: 'Muestra el costo por dato y por lead de cada mes. Agosto fue el mes más caro porque llegaron menos datos.' },
+    { titulo: 'La gráfica', texto: 'Muestra el costo por dato y por lead de cada mes. Agosto fue el mes más caro porque llegaron menos datos. La línea punteada es el costo por lead promedio.' },
   ],
   // 4. Mes a mes
   [
@@ -30,6 +30,7 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
     { titulo: 'Cómo leerla', texto: 'Barra azul: los que pasaron al CRM. Gris: los que no tenían perfil. Línea verde: matrículas del mes.' },
     { titulo: 'Lo importante', texto: 'Todos los meses llegaron datos y todos los meses hubo matrículas: el canal es constante.' },
     { titulo: 'Abril y mayo', texto: 'El CRM abrió en mayo con los datos de los dos meses juntos; por eso se repartieron en partes iguales.' },
+    { titulo: 'Si preguntan', texto: 'Los «no pasaron» de abril a junio son un estimado: antes de julio no se anotaban los datos que no pasaban el filtro.' },
   ],
   // 5. Mezcla del dato
   [
@@ -44,6 +45,7 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
     { titulo: 'Qué es el filtro', texto: 'Antes de pasarle un dato al asesor, revisamos si la persona tiene perfil para estudiar.' },
     { titulo: 'El resultado', texto: 'De 2.742 datos, 1.357 pasaron el filtro: casi la mitad (49,5 %).' },
     { titulo: 'Por qué es bueno', texto: 'Los asesores no pierden tiempo con personas que no van a estudiar.' },
+    { titulo: 'Si preguntan', texto: 'Los datos que no pasan el filtro igual cuestan pauta. De abril a junio esa cifra es un estimado con la tasa de julio a noviembre.' },
   ],
   // 7. Universidades
   [
@@ -52,7 +54,7 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   ],
   // 8. Canales de ingreso
   [
-    { titulo: 'Qué muestra', texto: 'Todas las matrículas de Otoño 2026 de Unieduca, según el canal por donde llegó el estudiante.' },
+    { titulo: 'Qué muestra', texto: 'Todas las matrículas de Otoño 2026 de Unieduca, según el canal por donde llegó el estudiante (todo el CRM, exportado el 17 de diciembre).' },
     { titulo: 'Dónde está Digital', texto: 'En el puesto 5 de 16 canales, con 37 matrículas.' },
     { titulo: 'Para destacar', texto: 'Es el único canal en línea del top 5 y le gana a 11 canales, como Eventos, los stands de Arboleda y Progreso y Lista Cerrada. Esos canales pueden salir más caros: necesitan personas en el sitio, montaje y desplazamientos.' },
   ],
@@ -66,12 +68,14 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   [
     { titulo: 'Qué muestra', texto: 'Cuántos leads recibió cada asesor y cuántos convirtió en matrícula.' },
     { titulo: 'Lo principal', texto: 'Jineth cerró 19 de las 37 matrículas: de cada 100 leads que atiende, matricula 5.' },
-    { titulo: 'Rapidez', texto: 'Normalmente un lead de Digital paga la reserva unos 12 días después de entrar al CRM.' },
+    { titulo: 'Rapidez', texto: 'Normalmente un lead de Digital paga la reserva unos 12 días después de entrar al CRM (mediana de 29 matrículas).' },
+    { titulo: 'Si preguntan', texto: '«Otros» son Karen, Stefani y Daniel.' },
   ],
   // 11. Embudo comercial
   [
     { titulo: 'Qué es', texto: 'El camino del dato hasta la matrícula, paso a paso.' },
     { titulo: 'Los pasos', texto: '2.742 datos → 1.357 al CRM → 506 cotizaciones → 86 cupones → 37 matrículas.' },
+    { titulo: 'Cómo leerla', texto: 'Dentro de cada barra, el % sobre los 2.742 datos. Entre barras, el % que pasa de un paso al siguiente.' },
     { titulo: 'Lo importante', texto: 'De cada 100 que pasan cupón, 43 se matriculan: quien llega al cupón quiere estudiar de verdad.' },
   ],
   // 12. Conclusiones
