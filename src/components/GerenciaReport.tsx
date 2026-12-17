@@ -197,23 +197,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 2. Resumen ejecutivo
-    () => (
-      <Slide>
-        <SlideHeader icon={<Target className="w-4 h-4" />} eyebrow="Resumen ejecutivo"
-          title={<>Con <b className="font-semibold text-[#00df9a]">$7,7 millones</b> de pauta, Digital trajo <b className="font-semibold text-[#00df9a]">37 matrículas</b> en Otoño 2026</>} />
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-5 flex-1 min-h-0 auto-rows-fr">
-          <Kpi label="datos captados por la pauta*"><CountUp value={resumen.datosCaptados} /></Kpi>
-          <Kpi label="leads que pasaron el filtro y entraron al CRM"><CountUp value={resumen.leadsCRM} /></Kpi>
-          <Kpi label="matrículas ganadas" tone="accent"><CountUp value={resumen.matriculas} /></Kpi>
-          <Kpi label="en valor de matrículas vendidas" tone="blue"><CountUp value={resumen.valorMatriculas / 1e6} prefix="$" suffix=" M" /></Kpi>
-          <Kpi label="en matrículas por cada $1 de pauta" tone="blue"><CountUp value={resumen.retorno} suffix="×" /></Kpi>
-          <Kpi label="de pauta por cada matrícula"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
-        </div>
-      </Slide>
-    ),
-
-    // 3. Inversión y costo
+    // 2. Inversión y costo
     () => (
       <Slide>
         <SlideHeader icon={<Wallet className="w-4 h-4" />} eyebrow="Inversión y costo"
@@ -248,6 +232,49 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
+    // 3. Canales de ingreso
+    () => {
+      const d = digitalEnCanales;
+      return (
+        <Slide>
+          <SlideHeader icon={<Trophy className="w-4 h-4" />} eyebrow="Digital frente a los demás canales"
+            title={<>Digital, en el <b className="font-semibold text-[#00df9a]">top 5 de {d.canales} canales</b> de ingreso</>} />
+          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-5 flex-1 min-h-0">
+            <Panel title={`Matrículas de Otoño 2026 por canal de ingreso · ${fmt(d.totalGanados)} en todo el CRM`}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ganadosPorCanal} layout="vertical" margin={{ top: 0, right: 48, left: 0, bottom: 0 }}>
+                  <XAxis type="number" hide />
+                  <YAxis type="category" dataKey="name" width={225} {...axisTick} interval={0}
+                    tick={({ x, y, payload }) => (
+                      <text x={Number(x) - 6} y={Number(y)} dy={4} textAnchor="end" fontSize={17}
+                        fill={payload.value === 'Digital' ? ACCENT : '#94a3b8'} fontWeight={payload.value === 'Digital' ? 800 : 400}>
+                        {payload.value}
+                      </text>
+                    )} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                  <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} animationDuration={1300}>
+                    {ganadosPorCanal.map((c, i) => (
+                      <Cell key={c.name} fill={c.name === 'Digital' ? ACCENT : i < 5 ? '#64748b' : '#334155'} />
+                    ))}
+                    <LabelList dataKey="value" position="right" fill="#e2e8f0" fontSize={17} fontWeight={700} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </Panel>
+            <div className="flex flex-col gap-4 min-h-0">
+              <Kpi label={`puesto en matrículas entre los ${d.canales} canales de ingreso: dentro del top 5 (${d.ganados} matrículas)`} tone="accent" className="flex-1 justify-center">
+                <span className="text-7xl"><CountUp value={d.puesto} suffix=".º" /></span>
+              </Kpi>
+              <Kpi label="canales quedan por debajo de Digital, entre ellos Eventos, los stands de Arboleda y Progreso, Front y Lista Cerrada, que pueden ser más costosos (personal en sitio, montaje y desplazamientos)" tone="blue" className="flex-1 justify-center">
+                <span className="text-7xl"><CountUp value={d.canales - d.puesto} /></span>
+              </Kpi>
+            </div>
+          </div>
+          <Phrase>Digital es el <b className="text-[#00df9a]">único canal en línea del top 5</b>: matricula más que {d.canales - d.puesto} de los {d.canales} canales de ingreso.</Phrase>
+        </Slide>
+      );
+    },
+
     // 4. Mes a mes
     () => (
       <Slide>
@@ -277,7 +304,87 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 5. Leads al CRM por universidad, mes a mes
+    // 5. Filtro
+    () => (
+      <Slide>
+        <SlideHeader icon={<Filter className="w-4 h-4" />} eyebrow="Calidad del dato"
+          title={<>El filtro deja al equipo solo con <b className="font-semibold text-[#00df9a]">datos con perfil</b></>} />
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5 flex-1 min-h-0">
+          <div className="grid grid-rows-3 gap-4">
+            <Kpi label="datos llegaron (abril a octubre)"><CountUp value={resumen.datosCaptados} /></Kpi>
+            <Kpi label={`pasaron el filtro y entraron al CRM (${fmt(resumen.noPasaronFiltro)} no pasaron)`} tone="accent"><CountUp value={resumen.leadsCRM} /></Kpi>
+            <Kpi label="de los datos pasa el filtro" tone="blue"><CountUp value={resumen.pctFiltro} decimals={1} suffix=" %" /></Kpi>
+          </div>
+          <Panel title="Datos que llegaron frente a los que pasaron el filtro al CRM, por mes">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={mensual} margin={{ top: 28, right: 20, left: 0, bottom: 0 }} barGap={6}>
+                <CartesianGrid stroke="#053629" vertical={false} />
+                <XAxis dataKey="mes" {...axisTick} height={46} interval={0} tick={FiltroMesTick} />
+                <YAxis {...axisTick} domain={[0, 550]} ticks={[0, 100, 200, 300, 400, 500]} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
+                <Legend iconType="circle" verticalAlign="top" align="right" wrapperStyle={{ top: -4, fontSize: 16 }} />
+                <Bar dataKey="datos" name="Datos que llegaron" fill="#475569" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1200}>
+                  <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={16} fontWeight={700} formatter={(v) => fmt(Number(v))} />
+                </Bar>
+                <Bar dataKey="crm" name="Pasaron al CRM" fill="#0ea5e9" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1400}>
+                  <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={16} fontWeight={800} formatter={(v) => fmt(Number(v))} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </Panel>
+        </div>
+        <Phrase>Los asesores no pierden tiempo con datos que no van a estudiar: <b className="text-white">todo su esfuerzo va a los 1.357 leads</b> que sí tienen perfil.</Phrase>
+      </Slide>
+    ),
+
+    // 6. Embudo
+    () => {
+      const max = embudo[0].valor;
+      return (
+        <Slide>
+          <SlideHeader icon={<TrendingDown className="w-4 h-4" />} eyebrow="Embudo comercial"
+            title={<><b className="font-semibold text-[#00df9a]">43 %</b> de los que pasan cupón terminan matriculados</>} />
+          <motion.div variants={item} className="flex-1 min-h-0 flex flex-col justify-center gap-3">
+            {embudo.map((e, i) => {
+              const pct = (e.valor / max) * 100;
+              const prev = i > 0 ? embudo[i - 1].valor : null;
+              const isEnd = i >= 3;
+              return (
+                <div key={e.etapa} className="flex flex-col items-center">
+                  {prev !== null && (
+                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.25 }}
+                      className="text-base uppercase tracking-wider text-slate-300 mb-1 flex items-center gap-2">
+                      ↓ <b className="text-xl md:text-2xl normal-case tracking-normal text-[#00df9a]">{fmt((e.valor / prev) * 100, 1)} %</b> de la etapa anterior
+                    </motion.span>
+                  )}
+                  <motion.div
+                    initial={{ width: '0%', opacity: 0 }}
+                    animate={{ width: `${Math.max(pct, [0, 0, 38, 32, 28][i] ?? 28)}%`, opacity: 1 }}
+                    transition={{ duration: 1, delay: 0.2 + i * 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className={cn(
+                      'h-14 rounded-xl flex items-center justify-between px-5 overflow-hidden whitespace-nowrap',
+                      isEnd ? 'bg-gradient-to-r from-[#00a672] to-[#00df9a] text-[#02120e] shadow-lg shadow-[#00df9a]/20'
+                        : 'bg-gradient-to-r from-sky-700 to-sky-500 text-white',
+                    )}
+                  >
+                    <span className="text-base md:text-lg font-bold uppercase tracking-wide">{e.etapa}</span>
+                    <span className="flex items-center gap-4 ml-4">
+                      <span className={cn('text-lg md:text-xl font-bold tabular-nums rounded-lg px-2.5 py-0.5', isEnd ? 'bg-[#02120e]/15' : 'bg-white/15')}>
+                        {fmt(pct, 1)} %
+                      </span>
+                      <span className="text-3xl font-bold tabular-nums"><CountUp value={e.valor} /></span>
+                    </span>
+                  </motion.div>
+                </div>
+              );
+            })}
+          </motion.div>
+          <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">37 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
+        </Slide>
+      );
+    },
+
+    // 7. Leads al CRM por universidad, mes a mes
     () => {
       // Misma base que la gráfica: los 1.357 leads que entraron al CRM de abril a octubre.
       const grupos = GRUPOS.map(g => ({
@@ -354,40 +461,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       );
     },
 
-    // 6. Filtro
-    () => (
-      <Slide>
-        <SlideHeader icon={<Filter className="w-4 h-4" />} eyebrow="Calidad del dato"
-          title={<>El filtro deja al equipo solo con <b className="font-semibold text-[#00df9a]">datos con perfil</b></>} />
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5 flex-1 min-h-0">
-          <div className="grid grid-rows-3 gap-4">
-            <Kpi label="datos llegaron (abril a octubre)"><CountUp value={resumen.datosCaptados} /></Kpi>
-            <Kpi label={`pasaron el filtro y entraron al CRM (${fmt(resumen.noPasaronFiltro)} no pasaron)`} tone="accent"><CountUp value={resumen.leadsCRM} /></Kpi>
-            <Kpi label="de los datos pasa el filtro" tone="blue"><CountUp value={resumen.pctFiltro} decimals={1} suffix=" %" /></Kpi>
-          </div>
-          <Panel title="Datos que llegaron frente a los que pasaron el filtro al CRM, por mes">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mensual} margin={{ top: 28, right: 20, left: 0, bottom: 0 }} barGap={6}>
-                <CartesianGrid stroke="#053629" vertical={false} />
-                <XAxis dataKey="mes" {...axisTick} height={46} interval={0} tick={FiltroMesTick} />
-                <YAxis {...axisTick} domain={[0, 550]} ticks={[0, 100, 200, 300, 400, 500]} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
-                <Legend iconType="circle" verticalAlign="top" align="right" wrapperStyle={{ top: -4, fontSize: 16 }} />
-                <Bar dataKey="datos" name="Datos que llegaron" fill="#475569" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1200}>
-                  <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={16} fontWeight={700} formatter={(v) => fmt(Number(v))} />
-                </Bar>
-                <Bar dataKey="crm" name="Pasaron al CRM" fill="#0ea5e9" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1400}>
-                  <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={16} fontWeight={800} formatter={(v) => fmt(Number(v))} />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </Panel>
-        </div>
-        <Phrase>Los asesores no pierden tiempo con datos que no van a estudiar: <b className="text-white">todo su esfuerzo va a los 1.357 leads</b> que sí tienen perfil.</Phrase>
-      </Slide>
-    ),
-
-    // 7. Universidades
+    // 8. Universidades
     () => {
       return (
         <Slide>
@@ -416,49 +490,6 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               </ResponsiveContainer>
             </Panel>
           </div>
-        </Slide>
-      );
-    },
-
-    // 8. Canales de ingreso
-    () => {
-      const d = digitalEnCanales;
-      return (
-        <Slide>
-          <SlideHeader icon={<Trophy className="w-4 h-4" />} eyebrow="Digital frente a los demás canales"
-            title={<>Digital, en el <b className="font-semibold text-[#00df9a]">top 5 de {d.canales} canales</b> de ingreso</>} />
-          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-5 flex-1 min-h-0">
-            <Panel title={`Matrículas de Otoño 2026 por canal de ingreso · ${fmt(d.totalGanados)} en todo el CRM`}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={ganadosPorCanal} layout="vertical" margin={{ top: 0, right: 48, left: 0, bottom: 0 }}>
-                  <XAxis type="number" hide />
-                  <YAxis type="category" dataKey="name" width={225} {...axisTick} interval={0}
-                    tick={({ x, y, payload }) => (
-                      <text x={Number(x) - 6} y={Number(y)} dy={4} textAnchor="end" fontSize={17}
-                        fill={payload.value === 'Digital' ? ACCENT : '#94a3b8'} fontWeight={payload.value === 'Digital' ? 800 : 400}>
-                        {payload.value}
-                      </text>
-                    )} />
-                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                  <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} animationDuration={1300}>
-                    {ganadosPorCanal.map((c, i) => (
-                      <Cell key={c.name} fill={c.name === 'Digital' ? ACCENT : i < 5 ? '#64748b' : '#334155'} />
-                    ))}
-                    <LabelList dataKey="value" position="right" fill="#e2e8f0" fontSize={17} fontWeight={700} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </Panel>
-            <div className="flex flex-col gap-4 min-h-0">
-              <Kpi label={`puesto en matrículas entre los ${d.canales} canales de ingreso: dentro del top 5 (${d.ganados} matrículas)`} tone="accent" className="flex-1 justify-center">
-                <span className="text-7xl"><CountUp value={d.puesto} suffix=".º" /></span>
-              </Kpi>
-              <Kpi label="canales quedan por debajo de Digital, entre ellos Eventos, los stands de Arboleda y Progreso, Front y Lista Cerrada, que pueden ser más costosos (personal en sitio, montaje y desplazamientos)" tone="blue" className="flex-1 justify-center">
-                <span className="text-7xl"><CountUp value={d.canales - d.puesto} /></span>
-              </Kpi>
-            </div>
-          </div>
-          <Phrase>Digital es el <b className="text-[#00df9a]">único canal en línea del top 5</b>: matricula más que {d.canales - d.puesto} de los {d.canales} canales de ingreso.</Phrase>
         </Slide>
       );
     },
@@ -556,54 +587,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 11. Embudo
-    () => {
-      const max = embudo[0].valor;
-      return (
-        <Slide>
-          <SlideHeader icon={<TrendingDown className="w-4 h-4" />} eyebrow="Embudo comercial"
-            title={<><b className="font-semibold text-[#00df9a]">43 %</b> de los que pasan cupón terminan matriculados</>} />
-          <motion.div variants={item} className="flex-1 min-h-0 flex flex-col justify-center gap-3">
-            {embudo.map((e, i) => {
-              const pct = (e.valor / max) * 100;
-              const prev = i > 0 ? embudo[i - 1].valor : null;
-              const isEnd = i >= 3;
-              return (
-                <div key={e.etapa} className="flex flex-col items-center">
-                  {prev !== null && (
-                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.25 }}
-                      className="text-base uppercase tracking-wider text-slate-300 mb-1 flex items-center gap-2">
-                      ↓ <b className="text-xl md:text-2xl normal-case tracking-normal text-[#00df9a]">{fmt((e.valor / prev) * 100, 1)} %</b> de la etapa anterior
-                    </motion.span>
-                  )}
-                  <motion.div
-                    initial={{ width: '0%', opacity: 0 }}
-                    animate={{ width: `${Math.max(pct, [0, 0, 38, 32, 28][i] ?? 28)}%`, opacity: 1 }}
-                    transition={{ duration: 1, delay: 0.2 + i * 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn(
-                      'h-14 rounded-xl flex items-center justify-between px-5 overflow-hidden whitespace-nowrap',
-                      isEnd ? 'bg-gradient-to-r from-[#00a672] to-[#00df9a] text-[#02120e] shadow-lg shadow-[#00df9a]/20'
-                        : 'bg-gradient-to-r from-sky-700 to-sky-500 text-white',
-                    )}
-                  >
-                    <span className="text-base md:text-lg font-bold uppercase tracking-wide">{e.etapa}</span>
-                    <span className="flex items-center gap-4 ml-4">
-                      <span className={cn('text-lg md:text-xl font-bold tabular-nums rounded-lg px-2.5 py-0.5', isEnd ? 'bg-[#02120e]/15' : 'bg-white/15')}>
-                        {fmt(pct, 1)} %
-                      </span>
-                      <span className="text-3xl font-bold tabular-nums"><CountUp value={e.valor} /></span>
-                    </span>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </motion.div>
-          <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">37 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
-        </Slide>
-      );
-    },
-
-    // 12. Conclusiones
+    // 11. Conclusiones
     () => (
       <Slide>
         <SlideHeader icon={<Lightbulb className="w-4 h-4" />} eyebrow="Conclusiones y recomendaciones"
@@ -626,7 +610,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 13. Gracias
+    // 12. Gracias
     () => (
       <Slide className="items-center justify-center text-center relative overflow-hidden">
         <motion.div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-[#00df9a]/10 rounded-full blur-3xl pointer-events-none"
