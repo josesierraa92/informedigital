@@ -114,32 +114,39 @@ export const asesores = [
 ].map(a => ({ ...a, conversion: a.leads ? (a.matriculas / a.leads) * 100 : 0 }));
 
 // Matrículas (Ganado) de Otoño 2026 en TODO el CRM, por canal de ingreso.
-// Export completo del CRM del 17/12/2026: 950 ganados en 16 canales.
-// En ese export 37 ganados tienen canal Digital (el informe cuenta 38).
+// Export completo del CRM del 17/12/2026: 950 ganados en 16 canales, + 1 de Digital:
+// en el export 37 ganados tienen canal Digital; la 38.ª del informe (Asturias, especialización,
+// reserva pagada el 19/10) figura hoy como Descartado. Total: 951.
 export const ganadosPorCanal = [
   { name: 'Corporativo', value: 486 },
   { name: 'Referido', value: 120 },
   { name: 'Stand Portal del Quindío', value: 74 },
   { name: 'Carta de Intención', value: 64 },
-  { name: 'Digital', value: 37 },
+  { name: 'Digital', value: 38 },
   { name: 'Eventos', value: 35 },
   { name: 'Stand Arboleda', value: 32 },
   { name: 'Stand Progreso', value: 29 },
   { name: 'Front', value: 25 },
   { name: 'Lista Cerrada', value: 25 },
-  { name: 'Otros 6 canales', value: 23 }, // Telemercadeo 15, Convenios 3, Visita programada 2, Página Web 1, Stand 1, Visita en frío 1
+  { name: 'Telemercadeo', value: 15 },
+  { name: 'Convenios', value: 3 },
+  { name: 'Visita programada', value: 2 },
+  { name: 'Página Web', value: 1 },
+  { name: 'Stand', value: 1 },
+  { name: 'Visita en frío', value: 1 },
 ];
 
 export const digitalEnCanales = {
   puesto: 5, // en matrículas, de 16 canales
   canales: 16,
-  ganados: 37,
-  totalGanados: 950,
-  valorMatriculado: 468_082_406, // suma de VALOR FINAL de los 37 ganados de Digital
+  ganados: 38,
+  totalGanados: 951,
+  valorMatriculado: 475_582_406, // suma de VALOR FINAL de los 38 (468,1 M + 7,5 M)
   puestoValor: 4, // en valor matriculado (tras Corporativo, Referido y Stand Portal del Quindío)
-  ticket: 12_650_876, // valor final promedio por matrícula de Digital
-  ticketPromedioCanales: 11_155_485, // promedio de los 888 ganados con valor final, todos los canales
-  pctMaestrias: 78, // 29 de 37: la más alta entre los canales con 20+ matrículas
+  ticket: 12_515_326, // valor final promedio por matrícula de Digital
+  ticketPromedioCanales: 11_151_383, // promedio de los 889 ganados con valor final, todos los canales
+  pctMaestrias: 76, // 29 de 38
+  pctMaestriasTotal: 50, // 479 de 951, todos los canales
   listaCerrada: { ganados: 25, valorM: 275 }, // la otra fuente masiva de datos (1.539 leads; $275,4 M)
 };
 
@@ -162,7 +169,7 @@ export const primavera = {
 
 export const recomendaciones = [
   { titulo: 'Sostener la pauta', texto: 'Mantener los $1,1 M mensuales: el flujo de datos es estable y cada matrícula cuesta una fracción de su valor.' },
-  { titulo: 'Más peso a FUNIR y Educación', texto: 'FUNIR convierte el 11,3 % de sus leads y Educación aporta 21 de las 38 matrículas.' },
+  { titulo: 'Más peso a Educación y maestrías', texto: 'Educación aporta 21 de las 38 matrículas y 29 son maestrías: los programas de mayor valor, donde la pauta rinde más.' },
   { titulo: 'Replicar el método de Jineth', texto: 'Su 5,3 % de conversión sobre 361 leads es el estándar a llevar a todo el equipo.' },
   { titulo: 'Contactar antes de 24 horas', texto: 'El CRM ya muestra cuántos datos de Digital llevan más de 24 horas sin contactar, para no perder ninguno.' },
 ];

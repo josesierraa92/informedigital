@@ -254,7 +254,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<CalendarRange className="w-4 h-4" />} eyebrow="Mes a mes"
-          title={<>Datos todos los meses y matrículas en cada mes · <b className="font-semibold text-[#00df9a]">julio, el mejor con 9</b></>} />
+          title={<>Datos todos los meses y <b className="font-semibold text-[#00df9a]">matrículas en cada mes</b></>} />
         <Panel title="Datos captados (al CRM + no pasaron filtro) y matrículas por mes de cierre" className="flex-1 min-h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             {/* Barras en la mitad de abajo (eje izq. hasta 1.250) y línea de matrículas arriba
@@ -268,7 +268,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               <Legend iconType="circle" />
               <Bar yAxisId="d" dataKey="crm" stackId="a" name="Al CRM" fill="#0ea5e9" barSize={46} animationDuration={1200} />
               <Bar yAxisId="d" dataKey="noFiltro" stackId="a" name="No pasaron filtro" fill="#475569" radius={[6, 6, 0, 0]} animationDuration={1200}>
-                <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={12} fontWeight={600} formatter={(v) => fmt(Number(v))} />
+                <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={13} fontWeight={800} formatter={(v) => fmt(Number(v))} />
               </Bar>
               <Line yAxisId="m" dataKey="matriculas" name="Matrículas" stroke="#00df9a" strokeWidth={3}
                 dot={{ r: 6, fill: '#00df9a', stroke: '#02120e', strokeWidth: 2 }} animationDuration={1800}>
@@ -286,9 +286,9 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               {mensual.map(m => (
                 <tr key={m.mes} className="border-t border-[#053629]/60 hover:bg-[#053629]/30">
                   <td className="px-3 py-1 text-left text-slate-200">{m.mes}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.datos)}{m.repartido ? '†' : ''}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.crm)}{m.repartido ? '†' : ''}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.noFiltro)}{m.estimado ? '*' : ''}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.datos)}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.crm)}</td>
+                  <td className="px-3 py-1 text-right">{fmt(m.noFiltro)}</td>
                   <td className="px-3 py-1 text-right">{fmt(m.pctFiltro, 1)} %</td>
                   <td className="px-3 py-1 text-right font-bold text-[#00df9a]">{m.matriculas}</td>
                   <td className="px-3 py-1 text-right">{m.costoDato ? money(m.costoDato) : '—'}</td>
@@ -303,7 +303,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </tbody>
           </table>
         </motion.div>
-        <Note>Matrículas por mes de cierre. †El CRM abrió el 18 de mayo con los datos de abril y mayo juntos (864): se repartieron en partes iguales entre los dos meses. *Estimado con la tasa de filtro de julio a noviembre (48,5 %): antes de julio no se registraban los que no pasaban.</Note>
+        <Note>Cifra sobre cada barra: leads que pasaron el filtro al CRM. Matrículas por mes de cierre. El CRM abrió el 18 de mayo con los datos de abril y mayo juntos: se repartieron en partes iguales entre los dos meses. «No pasaron» de abril a junio, estimado con la tasa de filtro de julio a noviembre.</Note>
       </Slide>
     ),
 
@@ -345,59 +345,16 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 6. Embudo
-    () => {
-      const max = embudo[0].valor;
-      return (
-        <Slide>
-          <SlideHeader icon={<TrendingDown className="w-4 h-4" />} eyebrow="Embudo comercial"
-            title={<><b className="font-semibold text-[#00df9a]">44 %</b> de los que pasan cupón terminan matriculados</>} />
-          <motion.div variants={item} className="flex-1 min-h-0 flex flex-col justify-center gap-3">
-            {embudo.map((e, i) => {
-              const pct = (e.valor / max) * 100;
-              const prev = i > 0 ? embudo[i - 1].valor : null;
-              const isEnd = i >= 3;
-              return (
-                <div key={e.etapa} className="flex flex-col items-center">
-                  {prev !== null && (
-                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.25 }}
-                      className="text-[11px] uppercase tracking-widest text-slate-500 mb-1">
-                      ↓ {fmt((e.valor / prev) * 100, 1)} % de la etapa anterior
-                    </motion.span>
-                  )}
-                  <motion.div
-                    initial={{ width: '0%', opacity: 0 }}
-                    animate={{ width: `${Math.max(pct, 14)}%`, opacity: 1 }}
-                    transition={{ duration: 1, delay: 0.2 + i * 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn(
-                      'h-14 rounded-xl flex items-center justify-between px-5 overflow-hidden whitespace-nowrap',
-                      isEnd ? 'bg-gradient-to-r from-[#00a672] to-[#00df9a] text-[#02120e] shadow-lg shadow-[#00df9a]/20'
-                        : 'bg-gradient-to-r from-sky-700 to-sky-500 text-white',
-                    )}
-                  >
-                    <span className="text-sm font-bold uppercase tracking-wider">{e.etapa}</span>
-                    <span className="text-2xl font-bold tabular-nums ml-4"><CountUp value={e.valor} /></span>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </motion.div>
-          <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">38 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
-          <Note>Datos y CRM: abril a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
-        </Slide>
-      );
-    },
-
-    // 7. Filtro
+    // 6. Filtro
     () => (
       <Slide>
         <SlideHeader icon={<Filter className="w-4 h-4" />} eyebrow="Calidad del dato"
           title={<>El filtro deja al equipo solo con <b className="font-semibold text-[#00df9a]">datos con perfil</b></>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5 flex-1 min-h-0">
           <div className="grid grid-rows-3 gap-4">
-            <Kpi label="de los datos pasa el filtro y entra al CRM" tone="blue"><CountUp value={49} suffix=" %" /></Kpi>
-            <Kpi label="datos sin perfil detenidos antes de llegar a un asesor"><CountUp value={resumen.noPasaronFiltro} /></Kpi>
-            <Kpi label="mejor mes de filtro: septiembre" tone="accent"><CountUp value={resumen.mejorFiltro} decimals={1} suffix=" %" /></Kpi>
+            <Kpi label="datos llegaron (abril a octubre)"><CountUp value={resumen.datosCaptados} /></Kpi>
+            <Kpi label={`pasaron el filtro y entraron al CRM (${fmt(resumen.noPasaronFiltro)} no pasaron)`} tone="accent"><CountUp value={resumen.leadsCRM} /></Kpi>
+            <Kpi label="de los datos pasa el filtro" tone="blue"><CountUp value={resumen.pctFiltro} decimals={1} suffix=" %" /></Kpi>
           </div>
           <Panel title="Datos que pasaron el filtro al CRM y % del mes · línea: promedio 49,5 %">
             <ResponsiveContainer width="100%" height="100%">
@@ -409,7 +366,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                 <ReferenceLine y={resumen.pctFiltro} stroke="#94a3b8" strokeDasharray="4 4" />
                 <Bar dataKey="pctFiltro" name="% pasó filtro" radius={[6, 6, 0, 0]} barSize={48} animationDuration={1300}>
                   {mensual.map(m => (
-                    <Cell key={m.mes} fill={m.mes === 'Septiembre' ? ACCENT : '#0ea5e9'} fillOpacity={m.estimado ? 0.4 : 0.9} />
+                    <Cell key={m.mes} fill="#0ea5e9" fillOpacity={m.estimado ? 0.4 : 0.9} />
                   ))}
                   <LabelList dataKey="pctFiltro" content={FiltroLabel} />
                 </Bar>
@@ -422,7 +379,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 8. Universidades
+    // 7. Universidades
     () => {
       return (
         <Slide>
@@ -456,7 +413,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       );
     },
 
-    // 9. Canales de ingreso
+    // 8. Canales de ingreso
     () => {
       const d = digitalEnCanales;
       return (
@@ -495,18 +452,18 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               <Kpi label={`por matrícula, sobre el promedio de todos los canales ($${fmt(d.ticketPromedioCanales / 1e6, 1)} M)`}>
                 <CountUp value={d.ticket / 1e6} decimals={1} prefix="$" suffix=" M" />
               </Kpi>
-              <Kpi label="de sus matrículas son maestrías: la mezcla más alta de los canales grandes" tone="accent">
+              <Kpi label={`de sus matrículas son maestrías, frente al ${d.pctMaestriasTotal} % de todos los canales`} tone="accent">
                 <CountUp value={d.pctMaestrias} suffix=" %" />
               </Kpi>
             </div>
           </div>
           <Phrase>Con <b className="text-white">${fmt(PAUTA_TOTAL / 1e6, 1)} M de pauta</b>, Digital matriculó <b className="text-[#00df9a]">${fmt(d.valorMatriculado / 1e6)} M</b> en programas, más que Lista Cerrada, la otra fuente masiva de datos ({d.listaCerrada.ganados} matrículas, ${d.listaCerrada.valorM} M).</Phrase>
-          <Note>Matrículas (Ganado) de la convocatoria Otoño 2026 en todo el CRM, por canal de ingreso; export del 17 de diciembre de 2026. Valor matriculado: suma del valor final de cada matrícula. En ese export, 37 matrículas tienen canal Digital (el informe cuenta 38). «Otros 6 canales»: Telemercadeo (15), Convenios (3), Visita programada (2), Página Web, Stand y Visita en frío (1 c/u).</Note>
+          <Note>Matrículas (Ganado) de la convocatoria Otoño 2026 en todo el CRM, por canal de ingreso; export del 17 de diciembre de 2026. Valor matriculado: suma del valor final de cada matrícula. Digital: las 38 matrículas del informe (37 con canal Digital en el CRM, más una de Asturias con reserva pagada en octubre que hoy figura como Descartado).</Note>
         </Slide>
       );
     },
 
-    // 10. Programas
+    // 9. Programas
     () => (
       <Slide>
         <SlideHeader icon={<BookOpen className="w-4 h-4" />} eyebrow="Programas y áreas"
@@ -543,7 +500,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 11. Asesores
+    // 10. Asesores
     () => (
       <Slide>
         <SlideHeader icon={<Users className="w-4 h-4" />} eyebrow="Equipo comercial"
@@ -596,7 +553,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 12. Velocidad
+    // 11. Velocidad
     () => (
       <Slide>
         <SlideHeader icon={<Timer className="w-4 h-4" />} eyebrow="Velocidad de cierre"
@@ -612,6 +569,49 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
         <Note>Mediana sobre los 30 ganados con fecha de pago de reserva posterior a su ingreso al CRM. Valor promedio: los 38 ganados.</Note>
       </Slide>
     ),
+
+    // 12. Embudo
+    () => {
+      const max = embudo[0].valor;
+      return (
+        <Slide>
+          <SlideHeader icon={<TrendingDown className="w-4 h-4" />} eyebrow="Embudo comercial"
+            title={<><b className="font-semibold text-[#00df9a]">44 %</b> de los que pasan cupón terminan matriculados</>} />
+          <motion.div variants={item} className="flex-1 min-h-0 flex flex-col justify-center gap-3">
+            {embudo.map((e, i) => {
+              const pct = (e.valor / max) * 100;
+              const prev = i > 0 ? embudo[i - 1].valor : null;
+              const isEnd = i >= 3;
+              return (
+                <div key={e.etapa} className="flex flex-col items-center">
+                  {prev !== null && (
+                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.25 }}
+                      className="text-[11px] uppercase tracking-widest text-slate-500 mb-1">
+                      ↓ {fmt((e.valor / prev) * 100, 1)} % de la etapa anterior
+                    </motion.span>
+                  )}
+                  <motion.div
+                    initial={{ width: '0%', opacity: 0 }}
+                    animate={{ width: `${Math.max(pct, 14)}%`, opacity: 1 }}
+                    transition={{ duration: 1, delay: 0.2 + i * 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className={cn(
+                      'h-14 rounded-xl flex items-center justify-between px-5 overflow-hidden whitespace-nowrap',
+                      isEnd ? 'bg-gradient-to-r from-[#00a672] to-[#00df9a] text-[#02120e] shadow-lg shadow-[#00df9a]/20'
+                        : 'bg-gradient-to-r from-sky-700 to-sky-500 text-white',
+                    )}
+                  >
+                    <span className="text-sm font-bold uppercase tracking-wider">{e.etapa}</span>
+                    <span className="text-2xl font-bold tabular-nums ml-4"><CountUp value={e.valor} /></span>
+                  </motion.div>
+                </div>
+              );
+            })}
+          </motion.div>
+          <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">38 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
+          <Note>Datos y CRM: abril a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
+        </Slide>
+      );
+    },
 
     // 13. Lo que viene
     () => (
