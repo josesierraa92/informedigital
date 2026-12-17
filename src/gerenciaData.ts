@@ -17,9 +17,9 @@ export const resumen = {
   costoPorDato: 2808, // $7,7 M / 2.742 datos
   costoPorLead: 5674, // $7,7 M / 1.357 leads
   costoPorMatricula: 208_108, // $7,7 M / 37 (solo la pauta de la estrategia digital)
-  costoTotalCanal: 40_000_000, // costo total del canal según gerencia: pauta + equipo
-  costoEquipo: 32_300_000, // $40 M - $7,7 M de pauta
-  costoPorMatriculaTotal: 1_081_081, // $40 M / 37
+  costoTotalCanal: 35_700_000, // pauta ($7,7 M) + equipo ($4 M al mes x 7 meses)
+  costoEquipo: 28_000_000, // $4 M al mes x 7 meses (abril a octubre)
+  costoPorMatriculaTotal: 964_865, // $35,7 M / 37
   valorPromedioMatricula: 12_650_876, // $468,1 M / 37
   pctFiltro: 49.5,
   mejorFiltro: 56.5,
@@ -114,7 +114,7 @@ export const programasMasPedidos = [
   { name: 'Neuropsicología y Ed.', value: 11 },
   { name: 'Psicopedagogía', value: 10 },
   { name: 'Gestión Pública', value: 10 },
-  { name: 'Esp. Seguridad y Salud en el Trabajo', value: 7 },
+  { name: 'Seg. y Salud en el Trabajo', value: 7 },
 ];
 
 export const asesores = [

@@ -222,15 +222,15 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<Wallet className="w-4 h-4" />} eyebrow="Inversión y costo"
-          title={<>Matrícula: <b className="font-semibold text-sky-400">$208.108</b> en pauta, <b className="font-semibold text-[#00df9a]">$1,08 M</b> con todo el canal</>} />
+          title={<>Matrícula: <b className="font-semibold text-sky-400">$208.108</b> en pauta, <b className="font-semibold text-[#00df9a]">$964.865</b> con todo el canal</>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-5 flex-1 min-h-0">
           <div className="grid grid-cols-2 gap-4 auto-rows-fr">
             <Kpi label={`pauta de abril a octubre ($${fmt(PAUTA_MENSUAL / 1e6, 1)} M al mes)`}><CountUp value={PAUTA_TOTAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
-            <Kpi label={`canal completo: pauta + equipo ($${fmt(resumen.costoEquipo / 1e6, 1)} M)`}><CountUp value={resumen.costoTotalCanal / 1e6} prefix="$" suffix=" M" /></Kpi>
+            <Kpi label="canal completo: pauta + equipo ($4 M al mes x 7)"><CountUp value={resumen.costoTotalCanal / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
             <Kpi label="costo por dato captado" tone="blue"><CountUp value={resumen.costoPorDato} prefix="$" /></Kpi>
             <Kpi label="costo por lead que entró al CRM" tone="blue"><CountUp value={resumen.costoPorLead} prefix="$" /></Kpi>
             <Kpi label="por matrícula: solo pauta" tone="blue"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
-            <Kpi label="por matrícula: canal completo ($40 M)" tone="accent"><CountUp value={resumen.costoPorMatriculaTotal} prefix="$" /></Kpi>
+            <Kpi label="por matrícula: canal completo ($35,7 M)" tone="accent"><CountUp value={resumen.costoPorMatriculaTotal} prefix="$" /></Kpi>
           </div>
           <Panel title="Costo por dato y por lead, mes a mes">
             <ResponsiveContainer width="100%" height="100%">
@@ -249,8 +249,8 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </ResponsiveContainer>
           </Panel>
         </div>
-        <Phrase>Aun con el equipo incluido, una matrícula vale <b className="text-[#00df9a]">casi 12 veces</b> lo que cuesta ($12,7 M frente a $1,08 M).</Phrase>
-        <Note>Pauta: $7,7 M (abril a octubre) sobre 2.742 datos, 1.357 leads y 37 matrículas. Canal completo: $40 M (pauta + equipo) sobre 37 matrículas. Línea punteada: costo por lead promedio.</Note>
+        <Phrase>Aun con el equipo incluido, una matrícula vale <b className="text-[#00df9a]">más de 13 veces</b> lo que cuesta ($12,7 M frente a $964.865).</Phrase>
+        <Note>Pauta: $7,7 M (abril a octubre) sobre 2.742 datos, 1.357 leads y 37 matrículas. Canal completo: $35,7 M (pauta $7,7 M + equipo $4 M al mes por 7 meses) sobre 37 matrículas. Línea punteada: costo por lead promedio.</Note>
       </Slide>
     ),
 
@@ -484,11 +484,11 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={matriculasPorArea} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={175} {...axisTick} fontSize={17} />
+                <YAxis type="category" dataKey="name" width={250} {...axisTick} fill="#fff" fontSize={25} fontWeight={600} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} barSize={26} animationDuration={1300}>
+                <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} barSize={36} animationDuration={1300}>
                   {matriculasPorArea.map((d, i) => <Cell key={d.name} fill={i === 0 ? ACCENT : '#0ea5e9'} />)}
-                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={17} fontWeight={700} />
+                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={26} fontWeight={700} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -497,10 +497,10 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={programasMasPedidos} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={250} {...axisTick} fontSize={16} />
+                <YAxis type="category" dataKey="name" width={330} {...axisTick} fill="#fff" fontSize={23} fontWeight={600} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Bar dataKey="value" name="Leads" fill="#f59e0b" radius={[0, 6, 6, 0]} barSize={26} animationDuration={1500}>
-                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={17} fontWeight={700} />
+                <Bar dataKey="value" name="Leads" fill="#f59e0b" radius={[0, 6, 6, 0]} barSize={36} animationDuration={1500}>
+                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={26} fontWeight={700} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
