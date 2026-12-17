@@ -1,15 +1,15 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence, animate, type Variants } from 'motion/react';
 import {
   ChevronLeft, ChevronRight, ArrowLeft, Briefcase, Wallet, CalendarRange, Filter,
-  Building, BookOpen, Users, Lightbulb, MessageCircle, X, Target, TrendingDown, Layers, Trophy
+  Building, BookOpen, Users, Lightbulb, MessageCircle, X, ExternalLink, Target, TrendingDown, Layers, Trophy
 } from 'lucide-react';
 import {
   BarChart, Bar, ComposedChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, LabelList, ReferenceLine, CartesianGrid
 } from 'recharts';
 import { cn } from '../utils';
-import { guiaPorDiapositiva } from '../gerenciaGuia';
+import { guiaPorDiapositiva, CANAL_GUIA, type MensajeGuia } from '../gerenciaGuia';
 import {
   resumen, mensual, crmPorGrupoMes, embudo,
   matriculasPorUniversidad, matriculasPorNivel, matriculasPorArea, programasMasPedidos,
@@ -648,6 +648,27 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [slides.length, onBack]);
 
+  // Sincroniza con la guía abierta en otra ventana (#guia): le avisa la diapositiva actual y
+  // obedece si desde la guía se pasa a otra diapositiva.
+  const canalGuia = useRef<BroadcastChannel | null>(null);
+  const currentRef = useRef(current);
+  currentRef.current = current;
+  useEffect(() => {
+    const bc = new BroadcastChannel(CANAL_GUIA);
+    canalGuia.current = bc;
+    bc.onmessage = (e: MessageEvent<MensajeGuia>) => {
+      if (e.data?.tipo === 'diapositiva') setCurrent(Math.max(0, Math.min(slides.length - 1, e.data.n)));
+      if (e.data?.tipo === 'pedir') bc.postMessage({ tipo: 'diapositiva', n: currentRef.current } satisfies MensajeGuia);
+    };
+    return () => { bc.close(); canalGuia.current = null; };
+  }, [slides.length]);
+  useEffect(() => {
+    canalGuia.current?.postMessage({ tipo: 'diapositiva', n: current } satisfies MensajeGuia);
+  }, [current]);
+  const abrirGuiaEnVentana = () => {
+    window.open(`${window.location.pathname}#guia/${current + 1}`, 'guia-gerencia', 'popup,width=1280,height=800');
+  };
+
   const CurrentSlide = slides[current];
 
   return (
@@ -731,6 +752,10 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs uppercase tracking-widest font-bold transition-all',
             guiaAbierta ? 'bg-[#00df9a] text-[#02120e] border-[#00df9a]' : 'border-[#084f3c] text-[#00df9a] hover:bg-[#053629]/60')}>
           <MessageCircle className="w-3.5 h-3.5" /> Guía
+        </button>
+        <button onClick={abrirGuiaEnVentana} title="Abrir la guía a pantalla completa en otra ventana, para llevarla a otra pantalla"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#084f3c] text-[#00df9a] text-xs uppercase tracking-widest font-bold hover:bg-[#053629]/60 transition-all">
+          <ExternalLink className="w-3.5 h-3.5" /> Guía en otra pantalla
         </button>
         <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">
           Diapositiva <span className="text-white">{current + 1}</span> / {slides.length} · <span className="font-mono normal-case tracking-normal text-slate-600">Confidencial — Uso Interno</span>

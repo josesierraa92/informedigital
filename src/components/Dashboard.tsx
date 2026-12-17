@@ -7,6 +7,7 @@ import {
   Award, Star, Ticket, ArrowRight, Briefcase
 } from 'lucide-react';
 import GerenciaReport from './GerenciaReport';
+import GuiaPresentador from './GuiaPresentador';
 import { 
   BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend, LabelList, ReferenceArea, ReferenceLine
@@ -777,6 +778,8 @@ export default function Dashboard() {
     ),
   ];
 
+  // Guía del presentador a pantalla completa, para abrirla en otra pantalla (#guia/N).
+  if (window.location.hash.startsWith('#guia')) return <GuiaPresentador />;
   if (showGerencia) return <GerenciaReport onBack={closeGerencia} />;
 
   const CurrentSlideComponent = slides[currentSlide];

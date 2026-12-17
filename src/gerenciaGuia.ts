@@ -4,6 +4,17 @@
 
 export type TarjetaGuia = { titulo: string; texto: string };
 
+// Nombre de cada diapositiva (mismo orden) para la guía a pantalla completa (#guia).
+export const nombresDiapositivas = [
+  'Portada', 'Inversión y costo', 'Digital frente a los demás canales', 'Mes a mes',
+  'Calidad del dato', 'Embudo comercial', 'Mezcla del dato', 'Resultados por universidad',
+  'Programas y áreas', 'Equipo comercial', 'Conclusiones y recomendaciones', 'Gracias',
+];
+
+// Canal para sincronizar la presentación y la guía abierta en otra ventana/pantalla.
+export const CANAL_GUIA = 'gerencia-guia';
+export type MensajeGuia = { tipo: 'diapositiva'; n: number } | { tipo: 'pedir' };
+
 export const guiaPorDiapositiva: TarjetaGuia[][] = [
   // 1. Portada
   [
