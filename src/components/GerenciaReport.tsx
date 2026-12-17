@@ -203,13 +203,18 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
         <SlideHeader icon={<Wallet className="w-4 h-4" />} eyebrow="Inversión y costo"
           title={<>Cada $1 invertido vuelve <b className="font-semibold text-sky-400">61×</b> con solo pauta y <b className="font-semibold text-[#00df9a]">13,1×</b> con todo el canal</>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-5 flex-1 min-h-0">
-          <div className="grid grid-cols-2 gap-4 auto-rows-fr">
-            <Kpi label={`pauta de abril a octubre ($${fmt(PAUTA_MENSUAL / 1e6, 1)} M al mes)`}><CountUp value={PAUTA_TOTAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
-            <Kpi label="canal completo: pauta + equipo ($4 M al mes x 7)"><CountUp value={resumen.costoTotalCanal / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
-            <Kpi label="por matrícula: solo pauta"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
-            <Kpi label="por matrícula: canal completo ($35,7 M)"><CountUp value={resumen.costoPorMatriculaTotal} prefix="$" /></Kpi>
-            <Kpi label="en matrículas por cada $1 de pauta" tone="blue"><CountUp value={resumen.retorno} suffix="×" /></Kpi>
-            <Kpi label="en matrículas por cada $1 de todo el canal" tone="accent"><CountUp value={resumen.retornoCanal} decimals={1} suffix="×" /></Kpi>
+          <div className="flex flex-col gap-4 min-h-0">
+            <Kpi label={`valor total de las ${resumen.matriculas} matrículas`} className="shrink-0 flex-row items-center justify-start gap-5 py-4 [&>div:first-child]:whitespace-nowrap">
+              <CountUp value={resumen.valorMatriculas / 1e6} decimals={1} prefix="$" suffix=" M" />
+            </Kpi>
+            <div className="grid grid-cols-2 gap-4 auto-rows-fr flex-1 min-h-0">
+              <Kpi label={`pauta ($${fmt(PAUTA_MENSUAL / 1e6, 1)} M x 7 meses)`}><CountUp value={PAUTA_TOTAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
+              <Kpi label="pauta + equipo ($4 M x 7)"><CountUp value={resumen.costoTotalCanal / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
+              <Kpi label="por matrícula: solo pauta"><CountUp value={resumen.costoPorMatricula} prefix="$" /></Kpi>
+              <Kpi label="por matrícula: todo el canal"><CountUp value={resumen.costoPorMatriculaTotal} prefix="$" /></Kpi>
+              <Kpi label="por cada $1 de pauta" tone="blue"><CountUp value={resumen.retorno} suffix="×" /></Kpi>
+              <Kpi label="por cada $1 de todo el canal" tone="accent"><CountUp value={resumen.retornoCanal} decimals={1} suffix="×" /></Kpi>
+            </div>
           </div>
           <Panel title="Costo por dato y por lead, mes a mes">
             <ResponsiveContainer width="100%" height="100%">
