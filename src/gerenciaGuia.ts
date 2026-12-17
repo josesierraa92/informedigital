@@ -26,11 +26,12 @@ export const guiaPorDiapositiva: TarjetaGuia[][] = [
   ],
   // 4. Mes a mes
   [
-    { titulo: 'Qué muestra', texto: 'Cuántos datos llegaron cada mes y cuántas matrículas se cerraron.' },
-    { titulo: 'Cómo leerla', texto: 'Barra azul: los que pasaron al CRM. Gris: los que no tenían perfil. Línea verde: matrículas del mes.' },
+    { titulo: 'Qué muestra', texto: 'Cuántos leads entraron al CRM cada mes, cuántas matrículas se cerraron y qué porcentaje representan.' },
+    { titulo: 'Cómo leerla', texto: 'Barra azul: leads que pasaron al CRM. Línea verde: matrículas del mes y su % de conversión (matrículas del mes / leads del mes).' },
+    { titulo: 'El mejor mes', texto: 'Julio: 9 matrículas sobre 228 leads, 3,9 %. En promedio el canal convierte 2,7 % (37 de 1.357).' },
     { titulo: 'Lo importante', texto: 'Todos los meses llegaron datos y todos los meses hubo matrículas: el canal es constante.' },
     { titulo: 'Abril y mayo', texto: 'El CRM abrió en mayo con los datos de los dos meses juntos; por eso se repartieron en partes iguales.' },
-    { titulo: 'Si preguntan', texto: 'Los «no pasaron» de abril a junio son un estimado: antes de julio no se anotaban los datos que no pasaban el filtro.' },
+    { titulo: 'Si preguntan', texto: 'Las matrículas se cuentan en el mes en que se cerraron, aunque el lead haya entrado al CRM un mes antes.' },
   ],
   // 5. Calidad del dato
   [

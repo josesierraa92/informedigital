@@ -144,10 +144,11 @@ function FiltroMesTick(props: { x?: number | string; y?: number | string; payloa
   );
 }
 
-function MatriculaLabel(props: { x?: number | string; y?: number | string; value?: number | string }) {
+function MatriculaLabel(props: { x?: number | string; y?: number | string; value?: number | string; index?: number }) {
   const x = Number(props.x), y = Number(props.y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  const text = `${props.value} matr.`;
+  const conv = props.index != null ? mensual[props.index]?.conversion : undefined;
+  const text = conv != null ? `${props.value} matr. · ${fmt(conv, 1)} %` : `${props.value} matr.`;
   const w = text.length * 9.6 + 18;
   return (
     <g pointerEvents="none">
@@ -284,19 +285,18 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<CalendarRange className="w-4 h-4" />} eyebrow="Mes a mes"
-          title={<>Datos todos los meses y <b className="font-semibold text-[#00df9a]">matrículas en cada mes</b></>} />
-        <Panel title="Barras: datos del mes (azul: pasaron al CRM · gris: no pasaron) · Línea verde: matrículas" className="flex-1">
+          title={<>Leads al CRM cada mes y su <b className="font-semibold text-[#00df9a]">conversión a matrícula</b></>} />
+        <Panel title="Barras: leads que pasaron al CRM · Línea verde: matrículas del mes y % de conversión (matrículas / leads)" className="flex-1">
           <ResponsiveContainer width="100%" height="100%">
-            {/* Barras en la mitad de abajo (eje izq. hasta 1.250) y línea de matrículas arriba
+            {/* Barras en la mitad de abajo (eje izq. hasta 500) y línea de matrículas arriba
                 (eje der. empieza en -12) para que no se crucen y las cifras se lean. */}
             <ComposedChart data={mensual} margin={{ top: 40, right: 20, left: 0, bottom: 0 }}>
               <CartesianGrid stroke="#053629" vertical={false} />
               <XAxis dataKey="mes" {...axisTick} />
-              <YAxis yAxisId="d" {...axisTick} domain={[0, 1250]} ticks={[0, 250, 500]} />
+              <YAxis yAxisId="d" {...axisTick} domain={[0, 500]} ticks={[0, 100, 200]} />
               <YAxis yAxisId="m" orientation="right" hide domain={[-12, 10]} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
-              <Bar yAxisId="d" dataKey="crm" stackId="a" name="Al CRM" fill="#0ea5e9" barSize={46} animationDuration={1200} />
-              <Bar yAxisId="d" dataKey="noFiltro" stackId="a" name="No pasaron filtro" fill="#475569" radius={[6, 6, 0, 0]} animationDuration={1200}>
+              <Bar yAxisId="d" dataKey="crm" name="Leads al CRM" fill="#0ea5e9" radius={[6, 6, 0, 0]} barSize={46} animationDuration={1200}>
                 <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={17} fontWeight={800} formatter={(v) => fmt(Number(v))} />
               </Bar>
               <Line yAxisId="m" dataKey="matriculas" name="Matrículas" stroke="#00df9a" strokeWidth={3}

@@ -46,6 +46,7 @@ export const mensual = [
   ...m,
   costoDato: m.datos ? Math.round(PAUTA_MENSUAL / m.datos) : null,
   costoLead: m.crm ? Math.round(PAUTA_MENSUAL / m.crm) : null,
+  conversion: m.crm ? Math.round((m.matriculas / m.crm) * 1000) / 10 : 0, // % matrículas del mes / leads al CRM del mes
 }));
 
 // Leads que entraron al CRM por universidad, mes a mes (datos_canal_digital_2026.csv).
