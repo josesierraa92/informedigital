@@ -11,13 +11,13 @@ export const resumen = {
   leadsCRM: 1357,
   noPasaronFiltro: 1385,
   leadsConvocatoria: 1252, // leads de Digital con convocatoria Otoño 2026 en el CRM
-  matriculas: 38,
-  valorMatriculas: 476_000_000,
-  retorno: 62, // veces el valor de matrículas sobre la pauta
+  matriculas: 37,
+  valorMatriculas: 468_082_406, // suma de VALOR FINAL de los 37 ganados (CRM 17/12)
+  retorno: 61, // veces el valor de matrículas sobre la pauta ($468,1 M / $7,7 M)
   costoPorDato: 2808, // $7,7 M / 2.742 datos
   costoPorLead: 5674, // $7,7 M / 1.357 leads
-  costoPorMatricula: 202_632,
-  valorPromedioMatricula: 12_500_000,
+  costoPorMatricula: 208_108, // $7,7 M / 37
+  valorPromedioMatricula: 12_650_876, // $468,1 M / 37
   pctFiltro: 49.5,
   mejorFiltro: 56.5,
   cotizaciones: 506,
@@ -37,7 +37,7 @@ export const mensual = [
   { mes: 'Julio', datos: 484, crm: 228, noFiltro: 256, pctFiltro: 47.1, matriculas: 9, estimado: false, repartido: false },
   { mes: 'Agosto', datos: 277, crm: 137, noFiltro: 140, pctFiltro: 49.5, matriculas: 3, estimado: false, repartido: false },
   { mes: 'Septiembre', datos: 338, crm: 191, noFiltro: 147, pctFiltro: 56.5, matriculas: 6, estimado: false, repartido: false },
-  { mes: 'Octubre', datos: 398, crm: 197, noFiltro: 201, pctFiltro: 49.5, matriculas: 7, estimado: false, repartido: false },
+  { mes: 'Octubre', datos: 398, crm: 197, noFiltro: 201, pctFiltro: 49.5, matriculas: 6, estimado: false, repartido: false },
 ].map(m => ({
   ...m,
   costoDato: m.datos ? Math.round(PAUTA_MENSUAL / m.datos) : null,
@@ -55,12 +55,24 @@ export const crmPorUniversidadMes = [
   { mes: 'Octubre', UNIR: 157, FUNIR: 6, Asturias: 31, Otras: 3 },
 ];
 
+// Lo mismo agrupado como se presenta: UNIR + FUNIR, Asturias + Summa, Otros (UNAC e IEP).
+// Summa sale de «Otras» según el CRM (export 17/12): 6 en la carga de mayo (3 a abril y 3 a mayo)
+// y 1 en octubre; el resto de «Otras» es UNAC e IEP.
+const SUMMA_MES: Record<string, number> = { Abril: 3, Mayo: 3, Octubre: 1 };
+export const crmPorGrupoMes = crmPorUniversidadMes.map(m => {
+  const summa = SUMMA_MES[m.mes] ?? 0;
+  const unirFunir = m.UNIR + m.FUNIR;
+  const asturiasSumma = m.Asturias + summa;
+  const otros = m.Otras - summa;
+  return { mes: m.mes, unirFunir, asturiasSumma, otros, total: unirFunir + asturiasSumma + otros };
+});
+
 export const embudo = [
   { etapa: 'Datos captados', valor: 2742 },
   { etapa: 'Pasaron el filtro (CRM)', valor: 1357 },
   { etapa: 'Recibieron cotización', valor: 506 },
   { etapa: 'Pasaron cupón', valor: 86 },
-  { etapa: 'Matrículas', valor: 38 },
+  { etapa: 'Matrículas', valor: 37 },
 ];
 
 export const leadsPorUniversidad = [
@@ -72,22 +84,28 @@ export const leadsPorUniversidad = [
   { name: 'UNAC', value: 6 },
 ];
 
+export const leadsPorGrupo = [
+  { name: 'UNIR + FUNIR', value: 1008 + 62 },
+  { name: 'Asturias + Summa', value: 162 + 7 },
+  { name: 'Otros (UNAC, IEP)', value: 6 + 7 },
+];
+
 export const matriculasPorUniversidad = [
   { name: 'UNIR', matriculas: 28, conversion: 2.8 },
   { name: 'FUNIR', matriculas: 7, conversion: 11.3 },
-  { name: 'Asturias', matriculas: 2, conversion: 1.2 },
+  { name: 'Asturias', matriculas: 1, conversion: 0.6 },
   { name: 'Summa University', matriculas: 1, conversion: 14.3 },
 ];
 
 export const matriculasPorNivel = [
   { name: 'Maestrías', value: 29 },
-  { name: 'Especializaciones', value: 9 },
+  { name: 'Especializaciones', value: 8 },
 ];
 
 export const matriculasPorArea = [
   { name: 'Educación', value: 21 },
   { name: 'Derecho', value: 5 },
-  { name: 'Adm. de la Salud', value: 5 },
+  { name: 'Adm. de la Salud', value: 4 },
   { name: 'Económicas y Adm.', value: 3 },
   { name: 'MBA', value: 2 },
   { name: 'Ingeniería', value: 2 },
@@ -108,21 +126,20 @@ export const asesores = [
   { name: 'Nathaly Rojas Barreiro', leads: 198, matriculas: 3 },
   { name: 'Yesica Marcela Giraldo', leads: 20, matriculas: 2 },
   { name: 'Sofia Aricapa Ladino', leads: 87, matriculas: 2 },
-  { name: 'Hilaryn Ruiz López', leads: 33, matriculas: 1 },
+  { name: 'Hilaryn Ruiz López', leads: 33, matriculas: 0 },
   { name: 'Jose Sierra', leads: 119, matriculas: 0 },
   { name: 'Otros (Karen, Stefani, Daniel)', leads: 23, matriculas: 0 },
 ].map(a => ({ ...a, conversion: a.leads ? (a.matriculas / a.leads) * 100 : 0 }));
 
 // Matrículas (Ganado) de Otoño 2026 en TODO el CRM, por canal de ingreso.
-// Export completo del CRM del 17/12/2026: 950 ganados en 16 canales, + 1 de Digital:
-// en el export 37 ganados tienen canal Digital; la 38.ª del informe (Asturias, especialización,
-// reserva pagada el 19/10) figura hoy como Descartado. Total: 951.
+// Export completo del CRM del 17/12/2026: 950 ganados en 16 canales; 37 de Digital.
+// (El lead #2696 de Asturias con reserva pagada el 19/10 está Descartado: no cuenta.)
 export const ganadosPorCanal = [
   { name: 'Corporativo', value: 486 },
   { name: 'Referido', value: 120 },
   { name: 'Stand Portal del Quindío', value: 74 },
   { name: 'Carta de Intención', value: 64 },
-  { name: 'Digital', value: 38 },
+  { name: 'Digital', value: 37 },
   { name: 'Eventos', value: 35 },
   { name: 'Stand Arboleda', value: 32 },
   { name: 'Stand Progreso', value: 29 },
@@ -137,17 +154,10 @@ export const ganadosPorCanal = [
 ];
 
 export const digitalEnCanales = {
-  puesto: 5, // en matrículas, de 16 canales
+  puesto: 5, // en matrículas, de 16 canales (top 5: Corporativo, Referido, Stand Portal del Quindío, Carta de Intención, Digital)
   canales: 16,
-  ganados: 38,
-  totalGanados: 951,
-  valorMatriculado: 475_582_406, // suma de VALOR FINAL de los 38 (468,1 M + 7,5 M)
-  puestoValor: 4, // en valor matriculado (tras Corporativo, Referido y Stand Portal del Quindío)
-  ticket: 12_515_326, // valor final promedio por matrícula de Digital
-  ticketPromedioCanales: 11_151_383, // promedio de los 889 ganados con valor final, todos los canales
-  pctMaestrias: 76, // 29 de 38
-  pctMaestriasTotal: 50, // 479 de 951, todos los canales
-  listaCerrada: { ganados: 25, valorM: 275 }, // la otra fuente masiva de datos (1.539 leads; $275,4 M)
+  ganados: 37,
+  totalGanados: 950,
 };
 
 // Lo que viene: Primavera 2027 (CRM al 7 dic 2026).
@@ -169,7 +179,7 @@ export const primavera = {
 
 export const recomendaciones = [
   { titulo: 'Sostener la pauta', texto: 'Mantener los $1,1 M mensuales: el flujo de datos es estable y cada matrícula cuesta una fracción de su valor.' },
-  { titulo: 'Más peso a Educación y maestrías', texto: 'Educación aporta 21 de las 38 matrículas y 29 son maestrías: los programas de mayor valor, donde la pauta rinde más.' },
+  { titulo: 'Más peso a Educación y maestrías', texto: 'Educación aporta 21 de las 37 matrículas y 29 son maestrías: los programas de mayor valor, donde la pauta rinde más.' },
   { titulo: 'Replicar el método de Jineth', texto: 'Su 5,3 % de conversión sobre 361 leads es el estándar a llevar a todo el equipo.' },
   { titulo: 'Contactar antes de 24 horas', texto: 'El CRM ya muestra cuántos datos de Digital llevan más de 24 horas sin contactar, para no perder ninguno.' },
 ];

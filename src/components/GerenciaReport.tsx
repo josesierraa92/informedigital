@@ -2,17 +2,18 @@ import { useState, useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence, animate, type Variants } from 'motion/react';
 import {
   ChevronLeft, ChevronRight, ArrowLeft, Briefcase, Wallet, CalendarRange, Filter,
-  Building, BookOpen, Users, Timer, Rocket, Lightbulb, Target, TrendingDown, Layers, Trophy
+  Building, BookOpen, Users, Lightbulb, MessageCircle, X, Target, TrendingDown, Layers, Trophy
 } from 'lucide-react';
 import {
   BarChart, Bar, ComposedChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, LabelList, ReferenceLine, CartesianGrid
 } from 'recharts';
 import { cn } from '../utils';
+import { guiaPorDiapositiva } from '../gerenciaGuia';
 import {
-  resumen, mensual, crmPorUniversidadMes, embudo, leadsPorUniversidad,
+  resumen, mensual, crmPorGrupoMes, embudo, leadsPorGrupo,
   matriculasPorUniversidad, matriculasPorNivel, matriculasPorArea, programasMasPedidos,
-  asesores, primavera, recomendaciones, ganadosPorCanal, digitalEnCanales, PAUTA_MENSUAL, PAUTA_TOTAL
+  asesores, recomendaciones, ganadosPorCanal, digitalEnCanales, PAUTA_MENSUAL, PAUTA_TOTAL
 } from '../gerenciaData';
 
 // ---------- Estilo compartido ----------
@@ -21,12 +22,15 @@ const UNI_COLORS: Record<string, string> = {
   UNIR: '#0ea5e9', FUNIR: '#00df9a', Asturias: '#f59e0b',
   'Summa University': '#a855f7', IEP: '#f43f5e', UNAC: '#64748b', Otras: '#64748b',
 };
-const STATUS_COLORS: Record<string, string> = {
-  Perdido: '#ef4444', 'Valorando/Cupón': '#a855f7', Contactando: '#f97316',
-  'Por contactar': '#3b82f6', Descartado: '#64748b', 'Siguiente Convocatoria': '#14b8a6', Ganado: '#10b981',
-};
+const GRUPOS = [
+  { key: 'unirFunir', name: 'UNIR + FUNIR', color: '#0ea5e9' },
+  { key: 'asturiasSumma', name: 'Asturias + Summa', color: '#f59e0b' },
+  { key: 'otros', name: 'Otros (UNAC, IEP)', color: '#64748b' },
+] as const;
+const totalGrupo = (k: (typeof GRUPOS)[number]['key']) => crmPorGrupoMes.reduce((a, m) => a + m[k], 0);
+
 const tooltipStyle = { backgroundColor: '#02120e', border: '1px solid #084f3c', borderRadius: '8px', color: '#fff' };
-const axisTick = { stroke: '#94a3b8', fontSize: 12, tickLine: false, axisLine: false } as const;
+const axisTick = { stroke: '#cbd5e1', fill: '#cbd5e1', fontSize: 16, tickLine: false, axisLine: false } as const;
 
 const fmt = (n: number, decimals = 0) =>
   n.toLocaleString('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -53,8 +57,8 @@ function CountUp({ value, decimals = 0, prefix = '', suffix = '', duration = 1.6
 function SlideHeader({ eyebrow, title, icon }: { eyebrow: string; title: ReactNode; icon: ReactNode }) {
   return (
     <motion.div variants={item} className="space-y-2 shrink-0">
-      <p className="text-xs uppercase tracking-[0.3em] text-[#00df9a] font-bold flex items-center gap-2">{icon}{eyebrow}</p>
-      <h2 className="text-3xl md:text-4xl font-light tracking-tight text-white leading-tight">{title}</h2>
+      <p className="text-sm md:text-base uppercase tracking-[0.3em] text-[#00df9a] font-bold flex items-center gap-2">{icon}{eyebrow}</p>
+      <h2 className="text-4xl md:text-5xl font-light tracking-tight text-white leading-tight">{title}</h2>
     </motion.div>
   );
 }
@@ -78,7 +82,7 @@ function Kpi({ label, children, tone = 'default', className }: {
         'text-4xl xl:text-5xl font-bold tracking-tight',
         tone === 'accent' ? 'text-[#00df9a]' : tone === 'blue' ? 'text-sky-400' : 'text-white',
       )}>{children}</div>
-      <p className="text-xs uppercase tracking-widest text-slate-400 font-medium leading-relaxed">{label}</p>
+      <p className="text-sm md:text-base uppercase tracking-wider text-slate-300 font-semibold leading-snug">{label}</p>
     </motion.div>
   );
 }
@@ -86,19 +90,19 @@ function Kpi({ label, children, tone = 'default', className }: {
 function Panel({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
     <motion.div variants={item} className={cn('bg-[#032018]/80 border border-[#053629] rounded-xl p-5 flex flex-col min-h-0', className)}>
-      {title && <h3 className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-3 shrink-0">{title}</h3>}
+      {title && <h3 className="text-sm md:text-base uppercase tracking-wider text-slate-300 font-bold mb-3 shrink-0">{title}</h3>}
       <div className="flex-1 min-h-0 relative"><div className="absolute inset-0">{children}</div></div>
     </motion.div>
   );
 }
 
 function Note({ children }: { children: ReactNode }) {
-  return <motion.p variants={item} className="text-[11px] text-slate-500 leading-relaxed shrink-0">{children}</motion.p>;
+  return <motion.p variants={item} className="text-sm text-slate-400 leading-snug shrink-0">{children}</motion.p>;
 }
 
 function Phrase({ children }: { children: ReactNode }) {
   return (
-    <motion.p variants={item} className="text-lg text-slate-300 border-l-2 border-[#00df9a] pl-4 shrink-0">
+    <motion.p variants={item} className="text-xl md:text-2xl text-slate-200 border-l-4 border-[#00df9a] pl-4 shrink-0 leading-snug">
       {children}
     </motion.p>
   );
@@ -109,9 +113,9 @@ function AnimatedBar({ label, value, max, display, color = ACCENT, delay = 0 }: 
   label: string; value: number; max: number; display: string; color?: string; delay?: number;
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,11rem)_1fr_5.5rem] items-center gap-3">
-      <span className="text-sm text-slate-300 truncate" title={label}>{label}</span>
-      <div className="h-3 bg-[#053629]/70 rounded-full overflow-hidden">
+    <div className="grid grid-cols-[minmax(0,14rem)_1fr_6.5rem] items-center gap-3">
+      <span className="text-lg text-slate-200 truncate" title={label}>{label}</span>
+      <div className="h-4 bg-[#053629]/70 rounded-full overflow-hidden">
         <motion.div
           className="h-full rounded-full"
           style={{ backgroundColor: color, boxShadow: `0 0 12px ${color}55` }}
@@ -120,7 +124,7 @@ function AnimatedBar({ label, value, max, display, color = ACCENT, delay = 0 }: 
           transition={{ duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <span className="text-sm font-bold text-white text-right tabular-nums">{display}</span>
+      <span className="text-xl font-bold text-white text-right tabular-nums">{display}</span>
     </div>
   );
 }
@@ -138,8 +142,8 @@ function FiltroMesTick(props: { x?: number | string; y?: number | string; payloa
   if (!m || !Number.isFinite(x) || !Number.isFinite(y)) return <g />;
   return (
     <g>
-      <text x={x} y={y + 12} textAnchor="middle" fill="#94a3b8" fontSize={12}>{m.mes}</text>
-      <text x={x} y={y + 30} textAnchor="middle" fill="#00df9a" fontSize={13} fontWeight={800}>{fmt(m.pctFiltro, 1)} %</text>
+      <text x={x} y={y + 12} textAnchor="middle" fill="#cbd5e1" fontSize={16}>{m.mes}</text>
+      <text x={x} y={y + 36} textAnchor="middle" fill="#00df9a" fontSize={17} fontWeight={800}>{fmt(m.pctFiltro, 1)} %</text>
     </g>
   );
 }
@@ -148,11 +152,11 @@ function MatriculaLabel(props: { x?: number | string; y?: number | string; value
   const x = Number(props.x), y = Number(props.y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   const text = `${props.value} matr.`;
-  const w = text.length * 7.6 + 14;
+  const w = text.length * 9.6 + 18;
   return (
     <g pointerEvents="none">
-      <rect x={x - w / 2} y={y - 34} width={w} height={22} rx={11} fill="#00df9a" />
-      <text x={x} y={y - 19} textAnchor="middle" fill="#02120e" fontSize={13} fontWeight={800}>{text}</text>
+      <rect x={x - w / 2} y={y - 40} width={w} height={28} rx={14} fill="#00df9a" />
+      <text x={x} y={y - 20} textAnchor="middle" fill="#02120e" fontSize={17} fontWeight={800}>{text}</text>
     </g>
   );
 }
@@ -165,6 +169,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
   });
 
   const maxAsesor = Math.max(...asesores.map(a => a.matriculas));
+  const [guiaAbierta, setGuiaAbierta] = useState(false);
 
   const slides: (() => ReactNode)[] = [
     // 1. Portada
@@ -173,12 +178,12 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
         <motion.div variants={item} className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-[#00a672] to-[#00df9a] flex items-center justify-center shadow-2xl shadow-[#00df9a]/30 rotate-3">
           <Briefcase className="text-[#02120e] w-12 h-12" />
         </motion.div>
-        <motion.p variants={item} className="text-sm uppercase tracking-[0.4em] text-[#00df9a] font-bold">Unieduca · Comité de gerencia</motion.p>
+        <motion.p variants={item} className="text-base uppercase tracking-[0.4em] text-[#00df9a] font-bold">Unieduca · Comité de gerencia</motion.p>
         <motion.h1 variants={item} className="text-5xl md:text-7xl font-light tracking-tight text-white leading-tight max-w-5xl">
           Informe de Gerencia <br />
           <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#00df9a] to-[#5cffd6]">Canal Digital · Otoño 2026</span>
         </motion.h1>
-        <motion.p variants={item} className="text-lg text-slate-400 max-w-3xl">
+        <motion.p variants={item} className="text-xl md:text-2xl text-slate-300 max-w-4xl">
           Resultados de la pauta digital de abril a octubre: cuántos datos trajo, cuánto costó cada uno y cuántas matrículas generó.
         </motion.p>
         <motion.div variants={item} className="grid grid-cols-3 gap-6 md:gap-12 pt-8 border-t border-[#053629] mt-4">
@@ -189,7 +194,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           ].map(d => (
             <div key={d.label}>
               <p className="text-4xl md:text-6xl font-bold text-white tracking-tighter drop-shadow-[0_0_18px_rgba(0,223,154,0.35)]">{d.node}</p>
-              <p className="text-xs uppercase tracking-widest text-slate-400 mt-2">{d.label}</p>
+              <p className="text-sm md:text-base uppercase tracking-wider text-slate-300 mt-2">{d.label}</p>
             </div>
           ))}
         </motion.div>
@@ -200,7 +205,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<Target className="w-4 h-4" />} eyebrow="Resumen ejecutivo"
-          title={<>Con <b className="font-semibold text-[#00df9a]">$7,7 millones</b> de pauta, Digital trajo <b className="font-semibold text-[#00df9a]">38 matrículas</b> en Otoño 2026</>} />
+          title={<>Con <b className="font-semibold text-[#00df9a]">$7,7 millones</b> de pauta, Digital trajo <b className="font-semibold text-[#00df9a]">37 matrículas</b> en Otoño 2026</>} />
         <div className="grid grid-cols-2 md:grid-cols-3 gap-5 flex-1 min-h-0 auto-rows-fr">
           <Kpi label="datos captados por la pauta*"><CountUp value={resumen.datosCaptados} /></Kpi>
           <Kpi label="leads que pasaron el filtro y entraron al CRM"><CountUp value={resumen.leadsCRM} /></Kpi>
@@ -217,7 +222,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<Wallet className="w-4 h-4" />} eyebrow="Inversión y costo"
-          title={<>Cada dato costó <b className="font-semibold text-sky-400">$2.808</b> y cada matrícula <b className="font-semibold text-[#00df9a]">$202.632</b></>} />
+          title={<>Cada dato costó <b className="font-semibold text-sky-400">$2.808</b> y cada matrícula <b className="font-semibold text-[#00df9a]">$208.108</b></>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-5 flex-1 min-h-0">
           <div className="grid grid-cols-2 gap-4 auto-rows-fr">
             <Kpi label="presupuesto mensual de pauta"><CountUp value={PAUTA_MENSUAL / 1e6} decimals={1} prefix="$" suffix=" M" /></Kpi>
@@ -237,7 +242,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                 <Legend iconType="circle" />
                 <ReferenceLine y={resumen.costoPorLead} stroke="#00df9a" strokeDasharray="4 4" strokeOpacity={0.5} />
                 <Bar dataKey="costoLead" name="Costo por lead (CRM)" fill="#00df9a" fillOpacity={0.85} radius={[6, 6, 0, 0]} barSize={34} animationDuration={1200}>
-                  <LabelList dataKey="costoLead" position="top" fill="#cbd5e1" fontSize={11} formatter={(v) => money(Number(v))} />
+                  <LabelList dataKey="costoLead" position="top" fill="#cbd5e1" fontSize={15} formatter={(v) => money(Number(v))} />
                 </Bar>
                 <Line dataKey="costoDato" name="Costo por dato" stroke="#38bdf8" strokeWidth={3} dot={{ r: 5, fill: '#38bdf8' }} animationDuration={1600} />
               </ComposedChart>
@@ -245,7 +250,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </Panel>
         </div>
         <Phrase>El valor de <b className="text-white">una sola matrícula promedio</b> equivale a <b className="text-[#00df9a]">más de 11 meses</b> de pauta digital.</Phrase>
-        <Note>Costo por dato, por lead y por matrícula: pauta de abril a octubre ($7,7 M) sobre 2.742 datos, 1.357 leads y 38 matrículas. Abril y mayo llevan la carga inicial del CRM repartida en partes iguales. La línea punteada es el costo por lead promedio.</Note>
+        <Note>Costo por dato, por lead y por matrícula: pauta de abril a octubre ($7,7 M) sobre 2.742 datos, 1.357 leads y 37 matrículas. Abril y mayo llevan la carga inicial del CRM repartida en partes iguales. La línea punteada es el costo por lead promedio.</Note>
       </Slide>
     ),
 
@@ -254,7 +259,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       <Slide>
         <SlideHeader icon={<CalendarRange className="w-4 h-4" />} eyebrow="Mes a mes"
           title={<>Datos todos los meses y <b className="font-semibold text-[#00df9a]">matrículas en cada mes</b></>} />
-        <Panel title="Datos captados (al CRM + no pasaron filtro) y matrículas por mes de cierre" className="flex-1 min-h-[260px]">
+        <Panel title="Barras: datos del mes (azul: pasaron al CRM · gris: no pasaron) · Línea verde: matrículas" className="flex-1 min-h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
             {/* Barras en la mitad de abajo (eje izq. hasta 1.250) y línea de matrículas arriba
                 (eje der. empieza en -12) para que no se crucen y las cifras se lean. */}
@@ -264,10 +269,9 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               <YAxis yAxisId="d" {...axisTick} domain={[0, 1250]} ticks={[0, 250, 500]} />
               <YAxis yAxisId="m" orientation="right" hide domain={[-12, 10]} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
-              <Legend iconType="circle" />
               <Bar yAxisId="d" dataKey="crm" stackId="a" name="Al CRM" fill="#0ea5e9" barSize={46} animationDuration={1200} />
               <Bar yAxisId="d" dataKey="noFiltro" stackId="a" name="No pasaron filtro" fill="#475569" radius={[6, 6, 0, 0]} animationDuration={1200}>
-                <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={13} fontWeight={800} formatter={(v) => fmt(Number(v))} />
+                <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={17} fontWeight={800} formatter={(v) => fmt(Number(v))} />
               </Bar>
               <Line yAxisId="m" dataKey="matriculas" name="Matrículas" stroke="#00df9a" strokeWidth={3}
                 dot={{ r: 6, fill: '#00df9a', stroke: '#02120e', strokeWidth: 2 }} animationDuration={1800}>
@@ -277,72 +281,99 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           </ResponsiveContainer>
         </Panel>
         <motion.div variants={item} className="overflow-hidden rounded-xl border border-[#053629] shrink-0">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[#032018] text-[11px] uppercase tracking-widest text-slate-400">
-              <tr>{['Mes', 'Datos', 'Al CRM', 'No pasaron', '% pasó filtro', 'Matrículas', 'Costo / dato', 'Costo / lead'].map(h => <th key={h} className="px-3 py-1.5 text-right first:text-left font-bold">{h}</th>)}</tr>
+          <table className="w-full text-base">
+            <thead className="bg-[#032018] text-xs md:text-sm uppercase tracking-wider text-slate-300">
+              <tr>{['Mes', 'Datos', 'Al CRM', 'No pasaron', '% pasó filtro', 'Matrículas', 'Costo / dato', 'Costo / lead'].map(h => <th key={h} className="px-3 py-1 text-right first:text-left font-bold">{h}</th>)}</tr>
             </thead>
             <tbody className="tabular-nums">
               {mensual.map(m => (
                 <tr key={m.mes} className="border-t border-[#053629]/60 hover:bg-[#053629]/30">
-                  <td className="px-3 py-1 text-left text-slate-200">{m.mes}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.datos)}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.crm)}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.noFiltro)}</td>
-                  <td className="px-3 py-1 text-right">{fmt(m.pctFiltro, 1)} %</td>
-                  <td className="px-3 py-1 text-right font-bold text-[#00df9a]">{m.matriculas}</td>
-                  <td className="px-3 py-1 text-right">{m.costoDato ? money(m.costoDato) : '—'}</td>
-                  <td className="px-3 py-1 text-right">{m.costoLead ? money(m.costoLead) : '—'}</td>
+                  <td className="px-3 py-0.5 text-left text-slate-200">{m.mes}</td>
+                  <td className="px-3 py-0.5 text-right">{fmt(m.datos)}</td>
+                  <td className="px-3 py-0.5 text-right">{fmt(m.crm)}</td>
+                  <td className="px-3 py-0.5 text-right">{fmt(m.noFiltro)}</td>
+                  <td className="px-3 py-0.5 text-right">{fmt(m.pctFiltro, 1)} %</td>
+                  <td className="px-3 py-0.5 text-right font-bold text-[#00df9a]">{m.matriculas}</td>
+                  <td className="px-3 py-0.5 text-right">{m.costoDato ? money(m.costoDato) : '—'}</td>
+                  <td className="px-3 py-0.5 text-right">{m.costoLead ? money(m.costoLead) : '—'}</td>
                 </tr>
               ))}
               <tr className="border-t border-[#00df9a]/40 bg-[#00df9a]/5 font-bold text-white">
-                <td className="px-3 py-1">Total</td><td className="px-3 py-1 text-right">2.742</td><td className="px-3 py-1 text-right">1.357</td>
-                <td className="px-3 py-1 text-right">1.385</td><td className="px-3 py-1 text-right">49,5 %</td><td className="px-3 py-1 text-right text-[#00df9a]">38</td>
-                <td className="px-3 py-1 text-right">{money(resumen.costoPorDato)}</td><td className="px-3 py-1 text-right">{money(resumen.costoPorLead)}</td>
+                <td className="px-3 py-0.5">Total</td><td className="px-3 py-0.5 text-right">2.742</td><td className="px-3 py-0.5 text-right">1.357</td>
+                <td className="px-3 py-0.5 text-right">1.385</td><td className="px-3 py-0.5 text-right">49,5 %</td><td className="px-3 py-0.5 text-right text-[#00df9a]">37</td>
+                <td className="px-3 py-0.5 text-right">{money(resumen.costoPorDato)}</td><td className="px-3 py-0.5 text-right">{money(resumen.costoPorLead)}</td>
               </tr>
             </tbody>
           </table>
         </motion.div>
-        <Note>Cifra sobre cada barra: leads que pasaron el filtro al CRM. Matrículas por mes de cierre. El CRM abrió el 18 de mayo con los datos de abril y mayo juntos: se repartieron en partes iguales entre los dos meses. «No pasaron» de abril a junio, estimado con la tasa de filtro de julio a noviembre.</Note>
+        <Note>Cifra sobre cada barra: leads que pasaron al CRM. Abril y mayo: carga inicial del CRM repartida en partes iguales. «No pasaron» de abril a junio: estimado.</Note>
       </Slide>
     ),
 
     // 5. Leads al CRM por universidad, mes a mes
-    () => (
-      <Slide>
-        <SlideHeader icon={<Layers className="w-4 h-4" />} eyebrow="Mezcla del dato"
-          title={<>UNIR pone el volumen todos los meses; <b className="font-semibold text-amber-400">Asturias</b> repunta en septiembre y octubre</>} />
-        <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-5 flex-1 min-h-0">
-          <Panel title="Leads que entraron al CRM por universidad">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={crmPorUniversidadMes} margin={{ top: 20, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="#053629" vertical={false} />
-                <XAxis dataKey="mes" {...axisTick} />
-                <YAxis {...axisTick} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Legend iconType="circle" />
-                {(['UNIR', 'FUNIR', 'Asturias', 'Otras'] as const).map((k, i, arr) => (
-                  <Bar key={k} dataKey={k} stackId="u" fill={UNI_COLORS[k]} barSize={52} animationDuration={1000 + i * 250}
-                    radius={i === arr.length - 1 ? [6, 6, 0, 0] : undefined} />
-                ))}
-              </BarChart>
-            </ResponsiveContainer>
-          </Panel>
-          <Panel title="Total de leads de Digital · Otoño 2026 (1.252)">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={leadsPorUniversidad} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%"
-                  paddingAngle={2} stroke="none" animationDuration={1400}>
-                  {leadsPorUniversidad.map(d => <Cell key={d.name} fill={UNI_COLORS[d.name] ?? '#64748b'} />)}
-                </Pie>
-                <Tooltip contentStyle={tooltipStyle} formatter={(v) => fmt(Number(v))} />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
-              </PieChart>
-            </ResponsiveContainer>
-          </Panel>
-        </div>
-        <Note>Izquierda: leads de Digital que entraron al CRM cada mes, abril a octubre (todas las convocatorias, 1.357; abril y mayo, carga inicial repartida). «Otras»: Summa University, IEP y UNAC. Derecha: leads de Digital con convocatoria Otoño 2026 en el CRM, por universidad.</Note>
-      </Slide>
-    ),
+    () => {
+      const totalOtono = leadsPorGrupo.reduce((a, g) => a + g.value, 0);
+      return (
+        <Slide>
+          <SlideHeader icon={<Layers className="w-4 h-4" />} eyebrow="Mezcla del dato"
+            title={<><b className="font-semibold text-sky-400">UNIR y FUNIR</b> ponen el volumen todos los meses</>} />
+          <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-5 flex-1 min-h-0">
+            <Panel title={`Leads que entraron al CRM cada mes · total ${fmt(crmPorGrupoMes.reduce((a, m) => a + m.total, 0))}`}>
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={crmPorGrupoMes} margin={{ top: 28, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid stroke="#053629" vertical={false} />
+                  <XAxis dataKey="mes" {...axisTick} />
+                  <YAxis {...axisTick} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: 16 }} itemSorter={(it) => GRUPOS.findIndex(g => g.key === it.dataKey)} />
+                  {GRUPOS.map((g, i) => (
+                    <Bar key={g.key} dataKey={g.key} name={`${g.name}: ${fmt(totalGrupo(g.key))}`} stackId="u" fill={g.color}
+                      barSize={56} animationDuration={1000 + i * 250} radius={i === GRUPOS.length - 1 ? [6, 6, 0, 0] : undefined}>
+                      {i < 2 && (
+                        <LabelList dataKey={g.key} position="center" fill={i === 0 ? '#fff' : '#02120e'} fontSize={16} fontWeight={800}
+                          formatter={(v) => (Number(v) >= 12 ? fmt(Number(v)) : '')} />
+                      )}
+                    </Bar>
+                  ))}
+                  {/* Total del mes encima de cada barra (también cuando «Otros» es 0). */}
+                  <Line dataKey="total" name="Total" stroke="none" dot={false} activeDot={false} legendType="none" isAnimationActive={false}>
+                    <LabelList dataKey="total" position="top" offset={8} fill="#e2e8f0" fontSize={17} fontWeight={800} formatter={(v) => fmt(Number(v))} />
+                  </Line>
+                </ComposedChart>
+              </ResponsiveContainer>
+            </Panel>
+            <Panel title={`Total de leads de Digital · Otoño 2026 (${fmt(totalOtono)})`}>
+              <div className="h-full flex flex-col">
+                <div className="flex-1 min-h-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={leadsPorGrupo} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="92%"
+                        paddingAngle={2} stroke="none" animationDuration={1400}>
+                        {GRUPOS.map(g => <Cell key={g.key} fill={g.color} />)}
+                      </Pie>
+                      <Tooltip contentStyle={tooltipStyle} formatter={(v) => fmt(Number(v))} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="shrink-0 space-y-2 pt-3">
+                  {leadsPorGrupo.map((g, i) => (
+                    <div key={g.name} className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2 text-lg text-slate-200">
+                        <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: GRUPOS[i].color }} />{g.name}
+                      </span>
+                      <span className="text-2xl font-bold text-white tabular-nums">
+                        {fmt(g.value)} <span className="text-base font-semibold text-slate-400">· {fmt((g.value / totalOtono) * 100, 1)} %</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Panel>
+          </div>
+          <Note>Izquierda: leads de Digital que entraron al CRM cada mes, abril a octubre (todas las convocatorias; abril y mayo, carga inicial repartida); cifra arriba: total del mes. Derecha: leads de Digital con convocatoria Otoño 2026 en el CRM.</Note>
+        </Slide>
+      );
+    },
 
     // 6. Filtro
     () => (
@@ -362,12 +393,12 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                 <XAxis dataKey="mes" {...axisTick} height={46} interval={0} tick={FiltroMesTick} />
                 <YAxis {...axisTick} domain={[0, 550]} ticks={[0, 100, 200, 300, 400, 500]} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(v) => fmt(Number(v))} />
-                <Legend iconType="circle" verticalAlign="top" align="right" wrapperStyle={{ top: -4, fontSize: 13 }} />
+                <Legend iconType="circle" verticalAlign="top" align="right" wrapperStyle={{ top: -4, fontSize: 16 }} />
                 <Bar dataKey="datos" name="Datos que llegaron" fill="#475569" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1200}>
-                  <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={12} fontWeight={700} formatter={(v) => fmt(Number(v))} />
+                  <LabelList dataKey="datos" position="top" fill="#cbd5e1" fontSize={16} fontWeight={700} formatter={(v) => fmt(Number(v))} />
                 </Bar>
                 <Bar dataKey="crm" name="Pasaron al CRM" fill="#0ea5e9" radius={[6, 6, 0, 0]} barSize={30} animationDuration={1400}>
-                  <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={12} fontWeight={800} formatter={(v) => fmt(Number(v))} />
+                  <LabelList dataKey="crm" position="top" fill="#38bdf8" fontSize={16} fontWeight={800} formatter={(v) => fmt(Number(v))} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -383,7 +414,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       return (
         <Slide>
           <SlideHeader icon={<Building className="w-4 h-4" />} eyebrow="Resultados por universidad"
-            title={<>Las <b className="font-semibold text-[#00df9a]">38 matrículas</b> por universidad y por nivel</>} />
+            title={<>Las <b className="font-semibold text-[#00df9a]">37 matrículas</b> por universidad y por nivel</>} />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1 min-h-0">
             <Panel title="Matrículas por universidad">
               <div className="h-full flex flex-col justify-center gap-5">
@@ -398,7 +429,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                 <PieChart>
                   <Pie data={matriculasPorNivel} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%"
                     paddingAngle={3} stroke="none" animationDuration={1400}
-                    label={({ value }) => String(value)}>
+                    label={({ x, y, value, textAnchor }) => <text x={Number(x)} y={Number(y)} textAnchor={textAnchor} dominantBaseline="central" fill="#fff" fontSize={26} fontWeight={800}>{value}</text>}>
                     <Cell fill="#00df9a" /><Cell fill="#0ea5e9" />
                   </Pie>
                   <Tooltip contentStyle={tooltipStyle} />
@@ -424,40 +455,34 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={ganadosPorCanal} layout="vertical" margin={{ top: 0, right: 48, left: 0, bottom: 0 }}>
                   <XAxis type="number" hide />
-                  <YAxis type="category" dataKey="name" width={180} {...axisTick} interval={0}
+                  <YAxis type="category" dataKey="name" width={225} {...axisTick} interval={0}
                     tick={({ x, y, payload }) => (
-                      <text x={Number(x) - 6} y={Number(y)} dy={4} textAnchor="end" fontSize={13}
+                      <text x={Number(x) - 6} y={Number(y)} dy={4} textAnchor="end" fontSize={17}
                         fill={payload.value === 'Digital' ? ACCENT : '#94a3b8'} fontWeight={payload.value === 'Digital' ? 800 : 400}>
                         {payload.value}
                       </text>
                     )} />
                   <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
                   <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} animationDuration={1300}>
-                    {ganadosPorCanal.map(c => (
-                      <Cell key={c.name} fill={c.name === 'Digital' ? ACCENT : '#334155'} />
+                    {ganadosPorCanal.map((c, i) => (
+                      <Cell key={c.name} fill={c.name === 'Digital' ? ACCENT : i < 5 ? '#64748b' : '#334155'} />
                     ))}
-                    <LabelList dataKey="value" position="right" fill="#e2e8f0" fontSize={13} fontWeight={700} />
+                    <LabelList dataKey="value" position="right" fill="#e2e8f0" fontSize={17} fontWeight={700} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </Panel>
-            <div className="grid grid-cols-2 grid-rows-2 gap-4">
-              <Kpi label={`en matrículas entre ${d.canales} canales (${d.ganados} matrículas)`} tone="accent">
-                <CountUp value={d.puesto} suffix=".º" />
+            <div className="flex flex-col gap-4 min-h-0">
+              <Kpi label={`puesto en matrículas entre los ${d.canales} canales de ingreso: dentro del top 5 (${d.ganados} matrículas)`} tone="accent" className="flex-1 justify-center">
+                <span className="text-7xl"><CountUp value={d.puesto} suffix=".º" /></span>
               </Kpi>
-              <Kpi label={`valor matriculado: ${d.puestoValor}.º de ${d.canales} canales`} tone="blue">
-                <CountUp value={d.valorMatriculado / 1e6} prefix="$" suffix=" M" />
-              </Kpi>
-              <Kpi label={`por matrícula, sobre el promedio de todos los canales ($${fmt(d.ticketPromedioCanales / 1e6, 1)} M)`}>
-                <CountUp value={d.ticket / 1e6} decimals={1} prefix="$" suffix=" M" />
-              </Kpi>
-              <Kpi label={`de sus matrículas son maestrías, frente al ${d.pctMaestriasTotal} % de todos los canales`} tone="accent">
-                <CountUp value={d.pctMaestrias} suffix=" %" />
+              <Kpi label="canales quedan por debajo de Digital, entre ellos Eventos, los stands de Arboleda y Progreso, Front y Lista Cerrada" tone="blue" className="flex-1 justify-center">
+                <span className="text-7xl"><CountUp value={d.canales - d.puesto} /></span>
               </Kpi>
             </div>
           </div>
-          <Phrase>Con <b className="text-white">${fmt(PAUTA_TOTAL / 1e6, 1)} M de pauta</b>, Digital matriculó <b className="text-[#00df9a]">${fmt(d.valorMatriculado / 1e6)} M</b> en programas, más que Lista Cerrada, la otra fuente masiva de datos ({d.listaCerrada.ganados} matrículas, ${d.listaCerrada.valorM} M).</Phrase>
-          <Note>Matrículas (Ganado) de la convocatoria Otoño 2026 en todo el CRM, por canal de ingreso; export del 17 de diciembre de 2026. Valor matriculado: suma del valor final de cada matrícula. Digital: las 38 matrículas del informe (37 con canal Digital en el CRM, más una de Asturias con reserva pagada en octubre que hoy figura como Descartado).</Note>
+          <Phrase>Digital es el <b className="text-[#00df9a]">único canal en línea del top 5</b>: matricula más que {d.canales - d.puesto} de los {d.canales} canales de ingreso.</Phrase>
+          <Note>Matrículas (Ganado) de la convocatoria Otoño 2026 en todo el CRM, por canal de ingreso; export del 17 de diciembre de 2026.</Note>
         </Slide>
       );
     },
@@ -466,17 +491,17 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<BookOpen className="w-4 h-4" />} eyebrow="Programas y áreas"
-          title={<><b className="font-semibold text-[#00df9a]">Educación</b> es el motor: 21 de las 38 matrículas</>} />
+          title={<><b className="font-semibold text-[#00df9a]">Educación</b> es el motor: 21 de las 37 matrículas</>} />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1 min-h-0">
           <Panel title="Matrículas por área">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={matriculasPorArea} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={130} {...axisTick} fontSize={13} />
+                <YAxis type="category" dataKey="name" width={175} {...axisTick} fontSize={17} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
                 <Bar dataKey="value" name="Matrículas" radius={[0, 6, 6, 0]} barSize={26} animationDuration={1300}>
                   {matriculasPorArea.map((d, i) => <Cell key={d.name} fill={i === 0 ? ACCENT : '#0ea5e9'} />)}
-                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={13} fontWeight={700} />
+                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={17} fontWeight={700} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -485,10 +510,10 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={programasMasPedidos} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
                 <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={190} {...axisTick} fontSize={12} />
+                <YAxis type="category" dataKey="name" width={250} {...axisTick} fontSize={16} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
                 <Bar dataKey="value" name="Leads" fill="#f59e0b" radius={[0, 6, 6, 0]} barSize={26} animationDuration={1500}>
-                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={13} fontWeight={700} />
+                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={17} fontWeight={700} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -503,36 +528,40 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     () => (
       <Slide>
         <SlideHeader icon={<Users className="w-4 h-4" />} eyebrow="Equipo comercial"
-          title={<><b className="font-semibold text-[#00df9a]">Jineth</b> lidera con 19 de las 38 matrículas</>} />
+          title={<><b className="font-semibold text-[#00df9a]">Jineth</b> lidera con 19 de las 37 matrículas</>} />
         <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-5 flex-1 min-h-0">
           <Panel title="Matrículas y conversión por asesor">
             <div className="h-full flex flex-col justify-around">
-              <div className="grid grid-cols-[minmax(0,11rem)_1fr_5.5rem_4.5rem] gap-3 text-[10px] uppercase tracking-widest text-slate-500 font-bold pb-1">
+              <div className="grid grid-cols-[minmax(0,17rem)_1fr_6rem_5.5rem] gap-3 text-xs md:text-sm uppercase tracking-wider text-slate-400 font-bold pb-1">
                 <span>Asesor</span><span>Matrículas</span><span className="text-right">Leads</span><span className="text-right">Conv.</span>
               </div>
               {asesores.map((a, i) => (
-                <div key={a.name} className="grid grid-cols-[minmax(0,11rem)_1fr_5.5rem_4.5rem] items-center gap-3">
-                  <span className="text-sm text-slate-300 truncate" title={a.name}>{a.name}</span>
+                <div key={a.name} className="grid grid-cols-[minmax(0,17rem)_1fr_6rem_5.5rem] items-center gap-3">
+                  <span className="text-base md:text-lg text-slate-200 truncate" title={a.name}>{a.name}</span>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-3 bg-[#053629]/70 rounded-full overflow-hidden">
                       <motion.div className="h-full rounded-full" style={{ backgroundColor: i === 0 ? ACCENT : '#0ea5e9' }}
                         initial={{ width: 0 }} animate={{ width: `${(a.matriculas / maxAsesor) * 100}%` }}
                         transition={{ duration: 1, delay: 0.2 + i * 0.08, ease: [0.22, 1, 0.36, 1] }} />
                     </div>
-                    <span className="w-6 text-sm font-bold text-white tabular-nums">{a.matriculas}</span>
+                    <span className="w-7 text-base md:text-lg font-bold text-white tabular-nums">{a.matriculas}</span>
                   </div>
-                  <span className="text-sm text-slate-400 text-right tabular-nums">{fmt(a.leads)}</span>
-                  <span className={cn('text-sm font-bold text-right tabular-nums', a.conversion >= 5 ? 'text-[#00df9a]' : 'text-slate-300')}>
+                  <span className="text-base md:text-lg text-slate-300 text-right tabular-nums">{fmt(a.leads)}</span>
+                  <span className={cn('text-base md:text-lg font-bold text-right tabular-nums', a.conversion >= 5 ? 'text-[#00df9a]' : 'text-slate-300')}>
                     {fmt(a.conversion, 1)} %
                   </span>
                 </div>
               ))}
-              <div className="grid grid-cols-[minmax(0,11rem)_1fr_5.5rem_4.5rem] gap-3 border-t border-[#00df9a]/30 pt-2 text-sm font-bold text-white">
-                <span>Total</span><span>38</span><span className="text-right">1.252</span><span className="text-right">3,0 %</span>
+              <div className="grid grid-cols-[minmax(0,17rem)_1fr_6rem_5.5rem] gap-3 border-t border-[#00df9a]/30 pt-2 text-base md:text-lg font-bold text-white">
+                <span>Total</span><span>37</span><span className="text-right">1.252</span><span className="text-right">3,0 %</span>
               </div>
             </div>
           </Panel>
-          <Panel title="Leads de Digital asignados">
+          <div className="flex flex-col gap-4 min-h-0">
+          <Kpi label="del ingreso al CRM al pago de la reserva: así de rápido cierra el equipo un lead de Digital (mediana)" tone="accent" className="shrink-0">
+            <CountUp value={resumen.diasCierre} suffix=" días" />
+          </Kpi>
+          <Panel title="Leads de Digital asignados" className="flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={asesores} dataKey="leads" nameKey="name" innerRadius="50%" outerRadius="85%" paddingAngle={1.5}
@@ -542,40 +571,24 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                   ))}
                 </Pie>
                 <Tooltip contentStyle={tooltipStyle} formatter={(v) => `${fmt(Number(v))} leads`} />
-                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ fontSize: 12 }} />
+                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ fontSize: 16 }} />
               </PieChart>
             </ResponsiveContainer>
           </Panel>
+          </div>
         </div>
         <Phrase>El método de Jineth (<b className="text-[#00df9a]">5,3 % de conversión</b> sobre 361 leads, la mitad de las matrículas del canal) es el que conviene replicar.</Phrase>
-        <Note>Leads de Digital de la convocatoria Otoño 2026, por asesor asignado. Matrículas: esos leads en estado Ganado. «Otros»: Karen, Stefani y Daniel.</Note>
+        <Note>Leads de Digital de la convocatoria Otoño 2026, por asesor asignado. Matrículas: esos leads en estado Ganado. «Otros»: Karen, Stefani y Daniel. Días de cierre: mediana sobre los 29 ganados con pago de reserva posterior a su ingreso al CRM.</Note>
       </Slide>
     ),
 
-    // 11. Velocidad
-    () => (
-      <Slide>
-        <SlideHeader icon={<Timer className="w-4 h-4" />} eyebrow="Velocidad de cierre"
-          title={<>Un lead de Digital se cierra en <b className="font-semibold text-[#00df9a]">12 días</b></>} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0 auto-rows-fr">
-          <Kpi label="del ingreso al CRM al pago de la reserva (mediana)" tone="accent" className="justify-center">
-            <span className="text-6xl md:text-7xl"><CountUp value={resumen.diasCierre} suffix=" días" /></span>
-          </Kpi>
-          <Kpi label="valor promedio de cada matrícula" tone="blue" className="justify-center">
-            <span className="text-6xl md:text-7xl"><CountUp value={resumen.valorPromedioMatricula / 1e6} decimals={1} prefix="$" suffix=" M" /></span>
-          </Kpi>
-        </div>
-        <Note>Mediana sobre los 30 ganados con fecha de pago de reserva posterior a su ingreso al CRM. Valor promedio: los 38 ganados.</Note>
-      </Slide>
-    ),
-
-    // 12. Embudo
+    // 11. Embudo
     () => {
       const max = embudo[0].valor;
       return (
         <Slide>
           <SlideHeader icon={<TrendingDown className="w-4 h-4" />} eyebrow="Embudo comercial"
-            title={<><b className="font-semibold text-[#00df9a]">44 %</b> de los que pasan cupón terminan matriculados</>} />
+            title={<><b className="font-semibold text-[#00df9a]">43 %</b> de los que pasan cupón terminan matriculados</>} />
           <motion.div variants={item} className="flex-1 min-h-0 flex flex-col justify-center gap-3">
             {embudo.map((e, i) => {
               const pct = (e.valor / max) * 100;
@@ -585,13 +598,13 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                 <div key={e.etapa} className="flex flex-col items-center">
                   {prev !== null && (
                     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.25 }}
-                      className="text-[11px] uppercase tracking-widest text-slate-500 mb-1">
-                      ↓ {fmt((e.valor / prev) * 100, 1)} % de la etapa anterior
+                      className="text-base uppercase tracking-wider text-slate-300 mb-1 flex items-center gap-2">
+                      ↓ <b className="text-xl md:text-2xl normal-case tracking-normal text-[#00df9a]">{fmt((e.valor / prev) * 100, 1)} %</b> de la etapa anterior
                     </motion.span>
                   )}
                   <motion.div
                     initial={{ width: '0%', opacity: 0 }}
-                    animate={{ width: `${Math.max(pct, 14)}%`, opacity: 1 }}
+                    animate={{ width: `${Math.max(pct, [0, 0, 38, 32, 28][i] ?? 28)}%`, opacity: 1 }}
                     transition={{ duration: 1, delay: 0.2 + i * 0.25, ease: [0.22, 1, 0.36, 1] }}
                     className={cn(
                       'h-14 rounded-xl flex items-center justify-between px-5 overflow-hidden whitespace-nowrap',
@@ -599,55 +612,31 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
                         : 'bg-gradient-to-r from-sky-700 to-sky-500 text-white',
                     )}
                   >
-                    <span className="text-sm font-bold uppercase tracking-wider">{e.etapa}</span>
-                    <span className="text-2xl font-bold tabular-nums ml-4"><CountUp value={e.valor} /></span>
+                    <span className="text-base md:text-lg font-bold uppercase tracking-wide">{e.etapa}</span>
+                    <span className="flex items-center gap-4 ml-4">
+                      <span className={cn('text-lg md:text-xl font-bold tabular-nums rounded-lg px-2.5 py-0.5', isEnd ? 'bg-[#02120e]/15' : 'bg-white/15')}>
+                        {fmt(pct, 1)} %
+                      </span>
+                      <span className="text-3xl font-bold tabular-nums"><CountUp value={e.valor} /></span>
+                    </span>
                   </motion.div>
                 </div>
               );
             })}
           </motion.div>
-          <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">38 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
-          <Note>Datos y CRM: abril a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
+          <Phrase>De los leads que pasan cupón, <b className="text-[#00df9a]">37 de 86 ya se matricularon</b>: el canal trae gente con intención real de estudiar.</Phrase>
+          <Note>Dentro de cada barra: % sobre los datos captados. Entre barras: % que pasa de una etapa a la siguiente. Datos y CRM: abril a octubre. Cotización, pasa cupón y matrículas: marcas registradas en el CRM sobre los 1.252 leads de Digital de la convocatoria Otoño 2026.</Note>
         </Slide>
       );
     },
 
-    // 13. Lo que viene
-    () => (
-      <Slide>
-        <SlideHeader icon={<Rocket className="w-4 h-4" />} eyebrow="Lo que viene"
-          title={<>Primavera 2027 ya arranca con <b className="font-semibold text-sky-400">244 leads</b> y <b className="font-semibold text-[#00df9a]">{primavera.ganados} matrículas</b></>} />
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-5 flex-1 min-h-0">
-          <div className="grid grid-rows-3 gap-4">
-            <Kpi label="leads de Primavera 2027 en Valorando / Cupón" tone="accent"><CountUp value={primavera.valorando} /></Kpi>
-            <Kpi label="leads de Digital ya inscritos para Primavera 2027" tone="blue"><CountUp value={primavera.leads} /></Kpi>
-            <Kpi label="leads de Otoño 2026 guardados para la siguiente convocatoria"><CountUp value={primavera.guardadosOtono} /></Kpi>
-          </div>
-          <Panel title="Estado de los leads de Primavera 2027 en el CRM">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={primavera.estados} layout="vertical" margin={{ top: 0, right: 40, left: 10, bottom: 0 }}>
-                <XAxis type="number" hide />
-                <YAxis type="category" dataKey="name" width={170} {...axisTick} fontSize={13} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Bar dataKey="value" name="Leads" radius={[0, 6, 6, 0]} barSize={24} animationDuration={1300}>
-                  {primavera.estados.map(s => <Cell key={s.name} fill={STATUS_COLORS[s.name] ?? '#64748b'} />)}
-                  <LabelList dataKey="value" position="right" fill="#fff" fontSize={13} fontWeight={700} />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </Panel>
-        </div>
-        <Note>Matrículas (Ganado) al 17 de diciembre de 2026: 4 en noviembre y 3 en diciembre. Resto de estados y total de leads, corte del 7 de diciembre de 2026.</Note>
-      </Slide>
-    ),
-
-    // 14. Conclusiones
+    // 12. Conclusiones
     () => (
       <Slide>
         <SlideHeader icon={<Lightbulb className="w-4 h-4" />} eyebrow="Conclusiones y recomendaciones"
           title={<>Digital es un canal <b className="font-semibold text-[#00df9a]">rentable y predecible</b></>} />
-        <motion.p variants={item} className="text-lg text-slate-400 max-w-4xl shrink-0">
-          Con $1,1 M al mes trajo en promedio <b className="text-white">392 datos</b> y más de <b className="text-white">5 matrículas mensuales</b>, y cada matrícula vale <b className="text-[#00df9a]">62 veces</b> lo que costó.
+        <motion.p variants={item} className="text-xl md:text-2xl text-slate-300 max-w-5xl shrink-0">
+          Con $1,1 M al mes trajo en promedio <b className="text-white">392 datos</b> y más de <b className="text-white">5 matrículas mensuales</b>, y cada matrícula vale <b className="text-[#00df9a]">61 veces</b> lo que costó.
         </motion.p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 min-h-0 auto-rows-fr">
           {recomendaciones.map((r, i) => (
@@ -655,8 +644,8 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
               className="relative overflow-hidden bg-[#032018] border border-[#053629] rounded-xl p-6 flex gap-5 items-start hover:border-[#00df9a]/40 transition-colors">
               <div className="shrink-0 w-12 h-12 rounded-xl bg-[#00df9a]/15 border border-[#00df9a]/30 flex items-center justify-center text-xl font-bold text-[#00df9a]">{i + 1}</div>
               <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-white">{r.titulo}</h3>
-                <p className="text-slate-400 leading-relaxed">{r.texto}</p>
+                <h3 className="text-2xl md:text-3xl font-semibold text-white">{r.titulo}</h3>
+                <p className="text-lg md:text-xl text-slate-300 leading-relaxed">{r.texto}</p>
               </div>
             </motion.div>
           ))}
@@ -665,7 +654,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
       </Slide>
     ),
 
-    // 15. Gracias
+    // 13. Gracias
     () => (
       <Slide className="items-center justify-center text-center relative overflow-hidden">
         <motion.div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-[#00df9a]/10 rounded-full blur-3xl pointer-events-none"
@@ -679,7 +668,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
         </motion.p>
         <motion.div variants={item} className="relative mt-8 flex items-center gap-2 text-slate-400 bg-[#053629]/40 px-4 py-2 rounded-full border border-[#00df9a]/10">
           <Briefcase className="w-4 h-4 text-[#00df9a]" />
-          <span className="text-sm">Informe de Gerencia · Canal Digital · Otoño 2026</span>
+          <span className="text-base md:text-lg">Informe de Gerencia · Canal Digital · Otoño 2026</span>
         </motion.div>
       </Slide>
     ),
@@ -691,6 +680,7 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') setCurrent(c => Math.min(slides.length - 1, c + 1));
       if (e.key === 'ArrowLeft') setCurrent(c => Math.max(0, c - 1));
+      if (e.key === 'g' || e.key === 'G') setGuiaAbierta(v => !v);
       if (e.key === 'Escape') onBack();
     };
     window.addEventListener('keydown', onKey);
@@ -739,6 +729,35 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
             </motion.div>
           </AnimatePresence>
         </div>
+
+        {/* Guía del presentador: tarjetas con la explicación sencilla de la diapositiva actual. */}
+        <AnimatePresence>
+          {guiaAbierta && (
+            <motion.aside key="guia"
+              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.25 }}
+              className="absolute bottom-4 right-8 z-30 w-[min(32rem,calc(100%-4rem))] max-h-[calc(100%-2rem)] overflow-y-auto
+                rounded-2xl border border-[#00df9a]/40 bg-[#02120e]/95 backdrop-blur-xl shadow-2xl shadow-black/60 p-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm uppercase tracking-widest font-bold text-[#00df9a] flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4" /> Cómo explicarla · diapositiva {current + 1}
+                </p>
+                <button onClick={() => setGuiaAbierta(false)} aria-label="Cerrar guía"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#053629]/60 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-2">
+                {(guiaPorDiapositiva[current] ?? []).map((t, i) => (
+                  <motion.div key={`${current}-${i}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}
+                    className="rounded-xl bg-[#032018] border border-[#053629] px-4 py-3">
+                    <p className="text-xs uppercase tracking-widest font-bold text-[#00df9a] mb-1">{t.titulo}</p>
+                    <p className="text-base text-slate-100 leading-snug">{t.texto}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </main>
 
       <footer className="shrink-0 border-t border-[#053629]/60 bg-[#02120e]/80 backdrop-blur-xl z-50 p-4 flex justify-between items-center px-8">
@@ -746,8 +765,15 @@ export default function GerenciaReport({ onBack }: { onBack: () => void }) {
           className="flex items-center gap-2 px-6 py-3 rounded-lg border border-[#053629] text-slate-300 font-medium hover:bg-[#053629]/50 hover:text-white transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed group">
           <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" /> Anterior
         </button>
+        <div className="flex items-center gap-4">
+        <button onClick={() => setGuiaAbierta(v => !v)} title="Guía para explicar esta diapositiva (tecla G)"
+          className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs uppercase tracking-widest font-bold transition-all',
+            guiaAbierta ? 'bg-[#00df9a] text-[#02120e] border-[#00df9a]' : 'border-[#084f3c] text-[#00df9a] hover:bg-[#053629]/60')}>
+          <MessageCircle className="w-3.5 h-3.5" /> Guía
+        </button>
         <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">
           Diapositiva <span className="text-white">{current + 1}</span> / {slides.length} · <span className="font-mono normal-case tracking-normal text-slate-600">Confidencial — Uso Interno</span>
+        </div>
         </div>
         <button onClick={() => go(current + 1)} disabled={current === slides.length - 1}
           className="flex items-center gap-2 px-6 py-3 rounded-lg bg-[#00df9a] text-[#02120e] font-bold hover:bg-[#5cffd6] transition-all disabled:opacity-30 disabled:hover:bg-[#00df9a] disabled:cursor-not-allowed group shadow-lg shadow-[#00df9a]/10">
